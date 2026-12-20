@@ -1,0 +1,2138 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>การดูแล สร้างเสริม สุขภาพพนักงาน แนวทางอาชีวเวชศาสตร์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   1. DESIGN TOKENS
+   ========================================================= */
+:root{
+  --navy:#0f2742; --navy2:#1d3a5f; --slate:#64748b; --slate-d:#334155; --line:#dbe2ea;
+  --teal:#2a8c82; --teal-l:#e8f3f1; --amber:#b7791f; --amber-l:#fdf5e6; --text:#1e293b;
+  --top:56px; --panelW:42vw; --picH:37vh;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:clamp(15px,1.02vw,19px);scroll-snap-type:y mandatory;scroll-behavior:smooth}
+html.no-motion{scroll-behavior:auto}
+html.present{font-size:clamp(17px,1.22vw,24px)}
+body{font-family:'Sarabun',Tahoma,sans-serif;color:var(--text);background:#fff;line-height:1.6;overflow-x:hidden}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.ic{width:1.15em;height:1.15em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.2em}
+
+/* =========================================================
+   2. TOP BAR / PROGRESS / NAV
+   ========================================================= */
+#topbar{position:fixed;inset:0 0 auto 0;height:var(--top);background:var(--navy);color:#fff;z-index:60;
+  display:flex;align-items:center;gap:14px;padding:0 16px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+#brand{font-weight:700;font-size:15px;white-space:nowrap;display:flex;align-items:center;gap:8px}
+#brand .dot{width:10px;height:10px;border-radius:2px;background:var(--teal)}
+#secInfo{flex:1;min-width:0;font-size:14px;color:#c7d3e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#secInfo b{color:#fff;margin-right:8px}
+.tb-btn{background:transparent;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:6px;
+  padding:5px 10px;font-size:13px;cursor:pointer;white-space:nowrap}
+.tb-btn:hover{background:rgba(255,255,255,.08)}
+.tb-btn.on{background:var(--teal);border-color:var(--teal)}
+#timer{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;font-size:14px}
+#timer .t{min-width:96px;text-align:center;padding:4px 8px;border-radius:6px;background:rgba(255,255,255,.08)}
+#timer .t.warn{background:#7a5312}#timer .t.over{background:#8a2f22}
+#progress{position:fixed;top:var(--top);left:0;height:3px;width:0;background:var(--teal);z-index:60;transition:width .5s}
+#toc{position:fixed;top:calc(var(--top) + 6px);right:12px;z-index:70;background:#fff;border:1px solid var(--line);
+  border-radius:10px;box-shadow:0 12px 30px rgba(15,39,66,.18);padding:8px;display:none;max-height:75vh;overflow:auto;width:320px}
+#toc.open{display:block}
+#toc button{display:flex;gap:10px;width:100%;text-align:left;border:0;background:none;padding:7px 9px;border-radius:6px;cursor:pointer;font-size:14px;color:var(--navy)}
+#toc button:hover,#toc button.cur{background:var(--teal-l)}
+#toc span{color:var(--slate);min-width:22px;font-variant-numeric:tabular-nums}
+#dots{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:8px}
+#dots button{width:11px;height:11px;border-radius:50%;border:2px solid var(--navy2);background:#fff;cursor:pointer;padding:0}
+#dots button.cur{background:var(--teal);border-color:var(--teal);transform:scale(1.25)}
+
+/* =========================================================
+   3. 3D STAGE + CURVED PANORAMIC BACKDROP + OVERLAYS
+   ========================================================= */
+#stage{position:fixed;top:var(--top);left:var(--panelW);right:0;bottom:0;z-index:1;background:linear-gradient(160deg,#dff1ff 0%,#eefaf8 100%);overflow:hidden}
+#picBtn{position:absolute;right:40px;top:14px;z-index:4;font-size:12.5px;font-weight:600;color:var(--navy);
+  background:rgba(255,255,255,.92);border:1px solid var(--line);padding:5px 11px;border-radius:99px;cursor:pointer;box-shadow:0 4px 12px rgba(15,39,66,.08)}
+#picBtn:hover{background:#fff;border-color:var(--teal)}
+#picBtn.hide{display:none}
+#lightbox{position:fixed;inset:0;z-index:100;background:rgba(15,39,66,.86);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:24px;cursor:zoom-out}
+#lightbox.open{display:flex}
+#lightbox img{max-width:90vw;max-height:86vh;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.45);background:#fff}
+#stage canvas{position:relative;z-index:2;display:block;width:100%;height:100%;touch-action:none}
+#stageHint{position:absolute;left:16px;top:14px;z-index:4;font-size:13px;color:var(--slate-d);background:rgba(255,255,255,.9);
+  border:1px solid var(--line);padding:5px 11px;border-radius:99px;pointer-events:none}
+#zoomBox{position:absolute;right:40px;bottom:16px;z-index:4;display:flex;flex-direction:column;gap:6px}
+#zoomBox button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--navy);font-size:17px;cursor:pointer}
+#loader{position:absolute;inset:0;display:grid;place-items:center;background:#e6f4fe;color:var(--slate-d);font-size:15px;z-index:5}
+#tip{position:fixed;z-index:80;pointer-events:none;background:var(--navy);color:#fff;font-size:14px;padding:7px 12px;border-radius:7px;
+  display:none;max-width:300px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+#tip small{display:block;color:#9fc7c1;font-size:12px}
+#info{position:fixed;left:calc(var(--panelW) + 18px);bottom:18px;width:min(470px,calc(100vw - var(--panelW) - 80px));
+  max-height:calc(100vh - var(--top) - 90px);overflow:auto;z-index:40;background:#fff;border:1px solid var(--line);
+  border-top:4px solid var(--teal);border-radius:10px;box-shadow:0 16px 40px rgba(15,39,66,.22);padding:18px 20px;display:none}
+#info.open{display:block;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#info .en{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--teal);font-weight:700}
+#info h3{font-size:1.3rem;color:var(--navy);line-height:1.35;margin:2px 26px 8px 0}
+#info ul{padding-left:1.15rem;font-size:1rem}
+#info li{margin:4px 0}
+#info .kv{font-size:1rem;margin:5px 0}
+#info .close{position:absolute;right:10px;top:8px;border:0;background:none;font-size:22px;color:var(--slate);cursor:pointer;line-height:1}
+.flow4{display:grid;gap:6px;margin:6px 0}
+.flow4 div{border-left:4px solid var(--c);background:#f6f8fa;padding:6px 10px;border-radius:0 6px 6px 0;font-size:.9rem}
+.flow4 b{display:block;font-size:.72rem;letter-spacing:.05em;color:var(--slate);text-transform:uppercase}
+#notes{position:fixed;top:calc(var(--top) + 10px);right:40px;width:min(400px,calc(100vw - var(--panelW) - 70px));z-index:45;
+  background:var(--navy);color:#e6edf5;border-radius:10px;padding:14px 16px;font-size:14px;display:none;box-shadow:0 14px 34px rgba(0,0,0,.25)}
+#notes.open{display:block}
+#notes .nt{color:#9fc7c1;font-size:12.5px;margin-bottom:6px}
+#notes h4{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#fff;margin-bottom:4px}
+
+/* =========================================================
+   4. SLIDES / PANELS
+   ========================================================= */
+.slide{min-height:100vh;scroll-snap-align:start;position:relative;z-index:5;pointer-events:none;display:flex}
+.panel{pointer-events:auto;width:var(--panelW);min-height:100vh;padding:calc(var(--top) + 34px) 44px 38px 48px;
+  background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.inner{max-width:660px}
+.kicker{font-size:.8rem;letter-spacing:.08em;color:var(--teal);font-weight:700;text-transform:uppercase;display:flex;gap:8px;align-items:center}
+.title{font-size:2.45rem;line-height:1.25;color:var(--navy);font-weight:700;margin:.7rem 0 .8rem}
+h2{font-size:1.85rem;line-height:1.3;color:var(--navy);font-weight:700;margin:.45rem 0 .6rem}
+.lead{font-size:1.08rem;color:var(--slate-d)}
+.muted{color:var(--slate);font-size:.88rem}
+.quote{border-left:5px solid var(--teal);background:var(--teal-l);padding:.75rem 1rem;font-size:1.2rem;font-weight:600;
+  color:var(--navy);margin:.9rem 0;border-radius:0 8px 8px 0;line-height:1.45}
+.quote.amber{border-left-color:var(--amber);background:var(--amber-l)}
+.callout{border:1px solid #f0d9ad;border-left:5px solid var(--amber);background:var(--amber-l);border-radius:0 8px 8px 0;
+  padding:.7rem .9rem;margin:.8rem 0;font-size:.92rem}
+.callout b{color:#7a4f0e}
+.verify{border:1.5px dashed var(--amber);background:var(--amber-l);color:#6f480d;font-size:.84rem;padding:.55rem .8rem;
+  border-radius:8px;margin-top:.8rem;display:flex;gap:.55rem;align-items:flex-start;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:.42rem;margin:.45rem 0}
+.chip{font-size:.9rem;border:1px solid var(--line);border-left:4px solid var(--c,var(--teal));background:#fff;border-radius:7px;
+  padding:.28rem .68rem;cursor:pointer;color:var(--navy);display:inline-flex;gap:.4rem;align-items:center}
+.chip:hover{background:#f6f8fa;border-color:var(--c,var(--teal))}
+.chip small{color:var(--slate);font-size:.74rem}
+.steps{list-style:none;counter-reset:s;margin:.5rem 0}
+.steps li{counter-increment:s;margin:.32rem 0}
+.steps button{width:100%;text-align:left;display:flex;align-items:center;gap:.7rem;border:1px solid var(--line);background:#fff;
+  border-radius:8px;padding:.42rem .7rem;cursor:pointer;font-size:.97rem;color:var(--navy)}
+.steps button:hover{border-color:var(--teal);background:#f8fbfb}
+.steps button::before{content:counter(s);width:1.65rem;height:1.65rem;border-radius:50%;background:var(--c,var(--navy2));color:#fff;
+  display:grid;place-items:center;font-size:.82rem;flex:none;font-weight:700}
+.steps small{margin-left:auto;color:var(--slate);font-size:.76rem;text-align:right}
+.chain{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:.9rem 0}
+.chain span{background:var(--navy);color:#fff;font-size:.78rem;padding:.22rem .55rem;border-radius:5px}
+.chain i{color:var(--teal);font-style:normal;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0}
+.card{border:1px solid var(--line);border-top:4px solid var(--c,var(--teal));border-radius:9px;padding:.7rem .8rem;background:#fff}
+.card h4{color:var(--navy);font-size:.98rem;line-height:1.35;margin-bottom:.25rem}
+.card p,.card li{font-size:.86rem;color:var(--slate-d)}
+.card ul{padding-left:1rem}
+.hgroup{margin:.35rem 0}
+.hgroup h4{font-size:.92rem;color:var(--navy);display:flex;gap:.4rem;align-items:center}
+.hgroup h4::before{content:"";width:10px;height:10px;border-radius:2px;background:var(--c)}
+table.cmp{width:100%;border-collapse:collapse;font-size:.84rem;margin-top:.7rem}
+table.cmp th{background:var(--navy);color:#fff;text-align:left;padding:.38rem .5rem;font-weight:600}
+table.cmp td{border-bottom:1px solid var(--line);padding:.38rem .5rem;vertical-align:top}
+table.cmp td:first-child{font-weight:600;color:var(--navy)}
+.lawlist button{display:flex;gap:.8rem;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--line);background:#fff;
+  border-radius:9px;padding:.6rem .8rem;margin:.4rem 0;cursor:pointer;font-size:.95rem;color:var(--navy);line-height:1.45}
+.lawlist button:hover{border-color:var(--teal)}
+.lawlist .n{background:var(--navy);color:#fff;border-radius:6px;min-width:1.8rem;height:1.8rem;display:grid;place-items:center;font-weight:700;flex:none}
+.lanes{display:grid;gap:.4rem;margin:.6rem 0}
+.lanes button{display:flex;gap:.7rem;align-items:center;text-align:left;border:1px solid var(--line);border-left:6px solid var(--c);
+  background:#fff;border-radius:8px;padding:.45rem .75rem;cursor:pointer;color:var(--navy);font-size:.95rem}
+.lanes small{display:block;color:var(--slate);font-size:.78rem}
+.outcomes{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin:.5rem 0}
+.outcomes button{border:0;border-radius:8px;padding:.5rem .7rem;text-align:left;color:#fff;background:var(--c);cursor:pointer;font-size:.9rem;line-height:1.3}
+.outcomes small{display:block;opacity:.88;font-size:.76rem}
+.checklist{list-style:none;margin:.5rem 0}
+.checklist li{padding:.28rem 0 .28rem 1.7rem;position:relative;font-size:.97rem;border-bottom:1px dashed var(--line)}
+.checklist li::before{content:"";position:absolute;left:.2rem;top:.62rem;width:.75rem;height:.4rem;border-left:2.5px solid var(--teal);border-bottom:2.5px solid var(--teal);transform:rotate(-45deg)}
+.big4{list-style:none;display:grid;gap:.5rem;margin:.8rem 0}
+.big4 button{display:flex;gap:.9rem;align-items:center;width:100%;border:1px solid var(--line);border-left:6px solid var(--c);background:#fff;
+  border-radius:9px;padding:.65rem .9rem;cursor:pointer;font-size:1.2rem;font-weight:700;color:var(--navy);text-align:left}
+.big4 .n{font-size:1.5rem;color:var(--c);min-width:1.4rem}
+.final{font-size:1.3rem;font-weight:700;color:#fff;background:var(--navy);border-radius:10px;padding:1rem 1.2rem;line-height:1.45;margin-top:.8rem}
+.final span{color:#8fd0c6}
+.speaker{margin:1.2rem 0 .6rem;padding:.8rem 1rem;border-left:4px solid var(--teal);background:#f6f8fa;border-radius:0 8px 8px 0}
+.speaker .l{font-size:.78rem;color:var(--slate);letter-spacing:.06em}
+.speaker .n{font-size:1.25rem;font-weight:700;color:var(--navy)}
+.hint{font-size:.85rem;color:var(--slate);margin-top:.8rem}
+kbd{font-family:inherit;font-size:.78rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .35rem;background:#fff}
+
+/* Visual Infographics & Rich Slide Art */
+.hero-art{margin:.8rem 0;border-radius:14px;background:linear-gradient(135deg,#0f2742 0%,#1d4b75 60%,#2a8c82 100%);padding:14px 18px;color:#fff;display:flex;align-items:center;gap:14px;box-shadow:0 10px 26px rgba(15,39,66,.16)}
+.hero-art svg{width:76px;height:76px;flex:none}
+.hero-art .ht{font-size:.95rem;font-weight:700;line-height:1.35}
+.hero-art .hs{font-size:.78rem;color:#cfe7e3;margin-top:2px}
+.kpi3{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:.7rem 0}
+.kpi{border:1px solid var(--line);border-top:4px solid var(--c,var(--teal));border-radius:10px;padding:.65rem .6rem;background:linear-gradient(180deg,#fff 0%,#f8fafc 100%);text-align:center;cursor:pointer;transition:transform .18s,box-shadow .18s}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(15,39,66,.08)}
+.kpi .kv-num{font-size:1.35rem;font-weight:700;color:var(--c,var(--navy));line-height:1.2}
+.kpi .kv-lbl{font-size:.8rem;font-weight:600;color:var(--navy);margin-top:.2rem}
+.kpi .kv-sub{font-size:.72rem;color:var(--slate);margin-top:.15rem}
+.stat-bars{display:grid;gap:.36rem;margin:.55rem 0;padding:.7rem .85rem;background:#f8fafc;border:1px solid var(--line);border-radius:10px}
+.sbar{display:grid;grid-template-columns:155px 1fr 44px;align-items:center;gap:.5rem;font-size:.78rem}
+.sbar-name{color:var(--navy);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbar-track{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden}
+.sbar-fill{height:100%;border-radius:99px;background:var(--c,var(--teal))}
+.sbar-val{text-align:right;font-weight:700;color:var(--navy2);font-variant-numeric:tabular-nums}
+.alert-strip{display:flex;align-items:center;gap:.7rem;padding:.65rem .9rem;border-radius:10px;background:linear-gradient(90deg,#991b1b 0%,#b91c1c 100%);color:#fff;margin:.6rem 0;box-shadow:0 6px 16px rgba(185,28,28,.2)}
+.alert-strip .ab-big{font-size:1.25rem;font-weight:700;background:rgba(255,255,255,.18);padding:.25rem .6rem;border-radius:7px;white-space:nowrap}
+.ic-badge{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:var(--bg,var(--teal-l));color:var(--c,var(--teal));flex:none;margin-bottom:.35rem}
+.ic-badge svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.ext-links{display:flex;flex-wrap:wrap;gap:.45rem;margin:.55rem 0}
+.ext-link{display:inline-flex;align-items:center;gap:.35rem;font-size:.82rem;font-weight:600;color:#0f2742;background:#e0f2fe;border:1px solid #bae6fd;border-radius:7px;padding:.32rem .68rem;text-decoration:none;transition:background .15s}
+.ext-link:hover{background:#bae6fd}
+.law-row{display:flex;flex-direction:column;gap:.25rem;margin:.38rem 0}
+.law-row .law-a{align-self:flex-start;font-size:.76rem;color:#1d4ed8;text-decoration:none;padding:.15rem .5rem;background:#eff6ff;border:1px solid #bfdbfe;border-radius:5px;margin-left:2.6rem}
+.law-row .law-a:hover{background:#dbeafe}
+
+/* =========================================================
+   5. RESPONSIVE (mobile: canvas on top, content below)
+   ========================================================= */
+@media (max-width:900px){
+  :root{--panelW:100vw;--stageH:44vh}
+  html{scroll-snap-type:y proximity;font-size:15px}
+  #stage{left:0;right:0;top:var(--top);bottom:auto;height:var(--stageH);z-index:20;border-bottom:1px solid var(--line)}
+  .panel{padding:calc(var(--top) + var(--stageH) + 22px) 18px 34px;border-right:0;justify-content:flex-start;min-height:100vh}
+  #dots,#brand span.full,#stageHint{display:none}
+  #info{left:8px;right:8px;width:auto;bottom:8px;max-height:52vh}
+  #notes{left:8px;right:8px;width:auto;top:calc(var(--top) + 8px)}
+  #zoomBox{right:10px;bottom:10px}
+  .title{font-size:1.85rem} h2{font-size:1.45rem}
+  .grid2{grid-template-columns:1fr}
+  #timer .t{min-width:auto}
+  .tb-hide-m{display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#info.open{animation:none}}
+</style>
+</head>
+<body>
+
+<!-- ============ SVG ICON LIBRARY (2D line illustrations) ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-steth" viewBox="0 0 24 24"><path d="M5 3v5a4 4 0 0 0 8 0V3"/><path d="M9 12v2a5.5 5.5 0 0 0 11 0v-3"/><circle cx="20" cy="9" r="2"/></symbol>
+  <symbol id="ic-cycle" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14 5.3M4 12A8 8 0 0 1 18 6.7"/><path d="M18 3v4h-4M6 21v-4h4"/></symbol>
+  <symbol id="ic-law" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></symbol>
+  <symbol id="ic-people" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="8" r="2.5"/><path d="M16 14c3 0 5 2.2 5 5"/></symbol>
+  <symbol id="ic-factory" viewBox="0 0 24 24"><path d="M2 21h20M4 21V11l5 3v-3l5 3v-3l5 3V4h2v17"/></symbol>
+  <symbol id="ic-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></symbol>
+  <symbol id="ic-building" viewBox="0 0 24 24"><path d="M4 21V5h16v16M2 21h20M12 8v6M9 11h6M10 21v-4h4v4"/></symbol>
+  <symbol id="ic-ear" viewBox="0 0 24 24"><path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3.5 6.5S11 20 9 19"/><path d="M10 9.5a2 2 0 0 1 4 0c0 1-1 1.5-1.5 2"/></symbol>
+  <symbol id="ic-lungs" viewBox="0 0 24 24"><path d="M12 3v8M12 9l-2.5 2M12 9l2.5 2"/><path d="M8.5 7C5.5 7 3 13 3 17c0 2 1.5 3 3 3s3-1 3-3V9"/><path d="M15.5 7c3 0 5.5 6 5.5 10 0 2-1.5 3-3 3s-3-1-3-3V9"/></symbol>
+  <symbol id="ic-nerve" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M12 7.5V21M12 11l-6 2M12 11l6 2M12 16l-4 4M12 16l4 4"/></symbol>
+  <symbol id="ic-blood" viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></symbol>
+  <symbol id="ic-spine" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M9 6h6M9 10h6M9 14h6M9 18h6"/></symbol>
+  <symbol id="ic-tree" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="5" rx="1"/><rect x="2" y="16" width="8" height="5" rx="1"/><rect x="14" y="16" width="8" height="5" rx="1"/><path d="M12 7v5M6 16v-4h12v4"/></symbol>
+  <symbol id="ic-report" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="ic-hub" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/><path d="M6 6l4 4M18 6l-4 4M6 18l4-4M18 18l-4-4"/></symbol>
+  <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+  <symbol id="ic-warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></symbol>
+  <symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+</svg>
+
+<!-- ============ TOP BAR ============ -->
+<header id="topbar">
+  <div id="brand"><span class="dot"></span><span class="full">การดูแล สร้างเสริม สุขภาพพนักงาน</span></div>
+  <div id="secInfo"><b id="secNum">01 / 18</b><span id="secTitle"></span></div>
+  <div id="timer" title="ตัวจับเวลาการบรรยาย (T)">
+    <button class="tb-btn" id="tPlay" aria-label="เริ่ม/หยุดเวลา">▶</button>
+    <span class="t" id="tShow">00:00 / 30:00</span>
+    <button class="tb-btn tb-hide-m" id="tReset" aria-label="รีเซ็ตเวลา">↺</button>
+  </div>
+  <button class="tb-btn tb-hide-m" id="bMotion" title="ลดการเคลื่อนไหว">การเคลื่อนไหว: เปิด</button>
+  <button class="tb-btn" id="bNotes" title="บันทึกผู้บรรยาย (N)">โน้ต</button>
+  <button class="tb-btn tb-hide-m" id="bPresent" title="โหมดนำเสนอ (P)">โหมดนำเสนอ</button>
+  <button class="tb-btn" id="bToc" aria-label="สารบัญ">☰</button>
+</header>
+<div id="progress"></div>
+<nav id="toc" aria-label="สารบัญ"></nav>
+<nav id="dots" aria-label="ไปยังหัวข้อ"></nav>
+
+<!-- ============ 3D STAGE + CURVED BACKDROP ============ -->
+<div id="lightbox" aria-hidden="true"></div>
+<div id="stage">
+  <button id="picBtn" type="button">🖼 ดูภาพประกอบทั้งหมด</button>
+  <div id="loader">กำลังสร้างฉาก 3 มิติ…</div>
+  <div id="stageHint">ลากเพื่อหมุน • Ctrl + ลูกกลิ้งเพื่อซูม • คลิกวัตถุที่มีวงแหวนสีเขียว</div>
+  <div id="zoomBox">
+    <button id="zIn" aria-label="ซูมเข้า">+</button>
+    <button id="zOut" aria-label="ซูมออก">−</button>
+    <button id="zReset" aria-label="รีเซ็ตมุมกล้อง">⟲</button>
+  </div>
+</div>
+<div id="tip"></div>
+<aside id="info" aria-live="polite"><button class="close" aria-label="ปิด">×</button><div id="infoBody"></div></aside>
+<aside id="notes"><h4>Speaker notes</h4><div class="nt" id="notesTime"></div><div id="notesBody"></div></aside>
+
+<main id="slides">
+
+<!-- 01 TITLE (PDF Page 1) -->
+<section class="slide" id="s1"><div class="panel"><div class="inner">
+  <div class="kicker"><svg class="ic"><use href="#ic-steth"/></svg>01 · แนวทางอาชีวเวชศาสตร์</div>
+  <h1 class="title" style="margin-bottom:.45rem">การดูแล สร้างเสริม สุขภาพพนักงาน<br><span style="color:var(--teal)">แนวทางอาชีวเวชศาสตร์</span></h1>
+  <div class="hero-art" style="flex-direction:column;align-items:stretch;gap:10px;padding:14px">
+    <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:8px">
+      <img src="slide_assets/s1_consult.jpg" alt="แพทย์ให้คำปรึกษาพนักงาน" style="width:100%;height:125px;object-fit:cover;border-radius:10px;border:2px solid #fff;box-shadow:0 4px 12px rgba(15,39,66,.12)">
+      <img src="slide_assets/s1_team.jpg" alt="ทีมแพทย์อาชีวเวชศาสตร์และพนักงาน" style="width:100%;height:125px;object-fit:cover;border-radius:10px;border:2px solid #fff;box-shadow:0 4px 12px rgba(15,39,66,.12)">
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <svg viewBox="0 0 80 80" fill="none" style="width:44px;height:44px"><circle cx="40" cy="40" r="36" fill="rgba(255,255,255,.12)" stroke="#8cc5bc" stroke-width="2"/><path d="M40 16l20 8v14c0 13-8.5 22-20 26-11.5-4-20-13-20-26V24l20-8z" fill="rgba(42,140,130,.35)" stroke="#fff" stroke-width="2.2"/><path d="M40 28v18M31 37h18" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
+      <div>
+        <div class="ht">ระบบดูแลสุขภาพแรงงานครบวงจร</div>
+        <div class="hs">ประเมินความเสี่ยง • ตรวจตามปัจจัยเสี่ยง • ป้องกันก่อนเกิดโรค • องค์กรสุขภาพดี</div>
+      </div>
+    </div>
+  </div>
+  <div class="speaker" style="margin:.75rem 0 .45rem"><div class="l">ผู้บรรยาย</div><div class="n">นพ. เฉลิมรัฐ มีอยู่เต็ม</div></div>
+  <p class="hint">คลิกภาพด้านบนเพื่อขยาย • คลิกวัตถุในฉาก 3 มิติ • กด <kbd>→</kbd> / <kbd>←</kbd> เปลี่ยนสไลด์ • <kbd>P</kbd> โหมดนำเสนอ</p>
+</div></div></section>
+
+<!-- 02 IMPORTANCE (PDF Page 2) -->
+<section class="slide" id="s2"><div class="panel"><div class="inner">
+  <div class="kicker"><svg class="ic"><use href="#ic-cycle"/></svg>02 · ความสำคัญ</div>
+  <h2>ความสำคัญของสุขภาพแรงงาน</h2>
+  <p class="lead">สุขภาพแรงงาน คือหัวใจสำคัญขององค์กรที่ยั่งยืน ส่งผลต่อประสิทธิภาพการทำงานและลดอัตราการลา สร้างสังคมทำงานที่มีคุณภาพ</p>
+  <div class="quote">“สุขภาพแรงงาน คือหัวใจขององค์กรที่ยั่งยืน”</div>
+  <div class="kpi3">
+    <button class="kpi" style="--c:#2a8c82" data-info="imp_prod">
+      <div class="ic-badge" style="--bg:#e8f3f1;--c:#2a8c82;margin:0 auto .35rem"><svg><use href="#ic-people"/></svg></div>
+      <div class="kv-lbl">สุขภาพดี = ผลผลิตดี</div>
+      <div class="kv-sub">ประสิทธิภาพการทำงานสูง</div>
+    </button>
+    <button class="kpi" style="--c:#c98a1b" data-info="imp_abs">
+      <div class="ic-badge" style="--bg:#fdf5e6;--c:#c98a1b;margin:0 auto .35rem"><svg><use href="#ic-shield"/></svg></div>
+      <div class="kv-lbl">ลดการลาป่วย</div>
+      <div class="kv-sub">และลดอุบัติเหตุในงาน</div>
+    </button>
+    <button class="kpi" style="--c:#3f6c99" data-info="imp_morale">
+      <div class="ic-badge" style="--bg:#e8eff7;--c:#3f6c99;margin:0 auto .35rem"><svg><use href="#ic-hub"/></svg></div>
+      <div class="kv-lbl">ขวัญกำลังใจดี</div>
+      <div class="kv-sub">ภาพลักษณ์องค์กรยั่งยืน</div>
+    </button>
+  </div>
+  <p class="muted">คลิกการ์ดหรือวงจร 3 มิติเพื่อดูรายละเอียดเพิ่มเติม</p>
+</div></div></section>
+
+<!-- 03 MAIN LAWS (PDF Page 3) -->
+<section class="slide" id="s3"><div class="panel"><div class="inner">
+  <div class="kicker"><svg class="ic"><use href="#ic-law"/></svg>03 · กฎหมายหลักด้านอาชีวอนามัย</div>
+  <h2>กฎหมายหลักด้านอาชีวอนามัย</h2>
+  <p class="lead"><b>พระราชบัญญัติความปลอดภัยฯ</b> และกฎหมายที่เกี่ยวข้อง:</p>
+  <div class="lawlist">
+    <div class="law-row">
+      <button data-info="law1"><span class="n">1</span>พระราชบัญญัติความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน พ.ศ. 2554</button>
+      <a class="law-a" href="blob:https://searchlaw.ocs.go.th/6b14f7f5-10d8-4edd-a4b1-11fab30dd721" target="_blank" rel="noopener">🔗 เปิดอ่าน พ.ร.บ. 2554</a>
+    </div>
+    <div class="law-row">
+      <button data-info="law2"><span class="n">2</span>กฎกระทรวง การตรวจสุขภาพลูกจ้างซึ่งทำงานเกี่ยวกับปัจจัยเสี่ยง พ.ศ. 2563</button>
+      <a class="law-a" href="https://ratchakitcha.soc.go.th/documents/17144523.pdf" target="_blank" rel="noopener">🔗 เปิดอ่าน กฎกระทรวงฯ พ.ศ. 2563 (PDF)</a>
+    </div>
+    <div class="law-row">
+      <button data-info="law3"><span class="n">3</span>พ.ร.บ.ควบคุมโรคจากการประกอบอาชีพและโรคจากสิ่งแวดล้อม พ.ศ. 2562</button>
+      <a class="law-a" href="https://ratchakitcha.soc.go.th/documents/17081928.pdf" target="_blank" rel="noopener">🔗 เปิดอ่าน พ.ร.บ. ควบคุมโรคฯ พ.ศ. 2562 (PDF)</a>
+    </div>
+  </div>
+  <div class="hgroup" style="--c:#2a8c82"><h4>สาระสำคัญ (กฎกระทรวง การตรวจสุขภาพลูกจ้างฯ):</h4></div>
+  <ol class="steps">
+    <li><button data-info="t_pre" style="--c:#2a8c82">ตรวจสุขภาพก่อนเริ่มงาน<small>Pre-placement</small></button></li>
+    <li><button data-info="t_during" style="--c:#1d3a5f">ตรวจระหว่างทำงาน<small>Periodic</small></button></li>
+    <li><button data-info="t_change" style="--c:#c98a1b">ตรวจเมื่อเปลี่ยนงาน / กลับมาหลังเจ็บป่วย<small>Change / RTW</small></button></li>
+    <li><button data-info="p_result" style="--c:#3f6c99">แจ้งผลให้ลูกจ้างทราบและเก็บบันทึก<small>Notify &amp; Record</small></button></li>
+  </ol>
+  <div class="quote amber">“การดูแลพนักงาน คือวงจรต่อเนื่องตลอดชีวิตการทำงาน ไม่ใช่กิจกรรมแค่ตรวจสุขภาพปีละครั้ง แต่เป็นกิจกรรมตลอดการทำงาน”</div>
+</div></div></section>
+
+<!-- 04 RISK-BASED HEALTH CHECKUP (PDF Page 4) -->
+<section class="slide" id="s4"><div class="panel"><div class="inner">
+  <div class="kicker"><svg class="ic"><use href="#ic-people"/></svg>04 · การตรวจสุขภาพตามปัจจัยเสี่ยง</div>
+  <h2>รู้ก่อน ลดเสี่ยง เลี่ยงโรคร้ายฯ</h2>
+  <div class="grid2" style="align-items:start">
+    <div class="card" style="--c:#c98a1b">
+      <h4>1. งานที่มีความเสี่ยง (5 กลุ่ม)</h4>
+      <ol class="steps" style="margin:.35rem 0 0">
+        <li><button data-info="h_chem_law" style="--c:#c98a1b;font-size:.82rem;padding:.32rem .5rem">สารเคมีอันตรายตามกฎหมาย</button></li>
+        <li><button data-info="h_virus" style="--c:#2a8c82;font-size:.82rem;padding:.32rem .5rem">จุลชีวิน ไวรัส แบคทีเรีย</button></li>
+        <li><button data-info="h_rad" style="--c:#3f6c99;font-size:.82rem;padding:.32rem .5rem">กัมมันตภาพรังสี</button></li>
+        <li><button data-info="h_noise" style="--c:#c98a1b;font-size:.82rem;padding:.32rem .5rem">ร้อน เย็น สั่น ความดัน แสง เสียง</button></li>
+        <li><button data-info="h_env_other" style="--c:#6b6f8f;font-size:.82rem;padding:.32rem .5rem">สภาพแวดล้อมอันตรายอื่นๆ</button></li>
+      </ol>
+    </div>
+    <div class="card" style="--c:#1d3a5f">
+      <h4>2. รูปแบบการตรวจ (6 ช่วง)</h4>
+      <ol class="steps" style="margin:.35rem 0 0">
+        <li><button data-info="t_pre" style="--c:#2a8c82;font-size:.82rem;padding:.32rem .5rem">ตรวจก่อนจ้างงาน</button></li>
+        <li><button data-info="t_change" style="--c:#3f6c99;font-size:.82rem;padding:.32rem .5rem">ก่อนเริ่มงาน / เปลี่ยนงาน</button></li>
+        <li><button data-info="w_ffw" style="--c:#1d3a5f;font-size:.82rem;padding:.32rem .5rem">ประเมินความพร้อมทำงาน</button></li>
+        <li><button data-info="t_during" style="--c:#1d3a5f;font-size:.82rem;padding:.32rem .5rem">ตรวจตามปัจจัยเสี่ยงประจำปี</button></li>
+        <li><button data-info="t_rtw" style="--c:#c98a1b;font-size:.82rem;padding:.32rem .5rem">ก่อนกลับเข้าทำงานหลังป่วย</button></li>
+        <li><button data-info="t_exit" style="--c:#64748b;font-size:.82rem;padding:.32rem .5rem">ตรวจก่อนออกจากงาน</button></li>
+      </ol>
+    </div>
+  </div>
+  <p class="muted" style="margin-top:.5rem">คลิกแต่ละหัวข้อเพื่อดูรายละเอียดและตัวอย่างปัจจัยเสี่ยง</p>
+</div></div></section>
+
+<!-- 05 HEALTH CHECKUP STEPS (PDF Page 5) -->
+<section class="slide" id="s5"><div class="panel"><div class="inner">
+  <div class="kicker"><svg class="ic"><use href="#ic-route"/></svg>05 · ขั้นตอนการตรวจสุขภาพ</div>
+  <h2>ขั้นตอนการตรวจสุขภาพ</h2>
+  <p class="lead">การเฝ้าระวังสุขภาพตลอดช่วงการจ้างงาน แบ่งเป็น 3 ช่วงหลักตามแนวทางปฏิบัติ:</p>
+  <ol class="steps">
+    <li><button data-info="t_pre" style="--c:#2a8c82">ก่อนเข้าทำงาน — เตรียมพร้อมก่อนทำงาน และเป็นข้อมูลพื้นฐาน<small>Baseline</small></button></li>
+    <li><button data-info="t_change" style="--c:#3f6c99">เมื่อเปลี่ยนงาน — ตรวจสุขภาพเพื่อความพร้อมในการทำงาน เมื่อสัมผัสปัจจัยเสี่ยงใหม่<small>New Hazard</small></button></li>
+    <li><button data-info="t_during" style="--c:#1d3a5f">ประจำปี — ตรวจสอบสุขภาพทุกปีเพื่อความปลอดภัย และเฝ้าระวังโรคตามปัจจัยเสี่ยง<small>Annual</small></button></li>
+  </ol>
+  <table class="cmp">
+    <thead><tr><th>ช่วงเวลา</th><th>จุดมุ่งหมายหลัก</th><th>สิ่งที่ได้</th></tr></thead>
+    <tbody>
+      <tr><td>ก่อนเข้าทำงาน</td><td>เตรียมความพร้อมก่อนปฏิบัติงาน</td><td>ข้อมูลสุขภาพพื้นฐาน (Baseline)</td></tr>
+      <tr><td>เมื่อเปลี่ยนงาน</td><td>ประเมินความพร้อมเมื่อสัมผัสปัจจัยเสี่ยงใหม่</td><td>เทียบความเหมาะสมกับงานใหม่</td></tr>
+      <tr><td>ประจำปี</td><td>เฝ้าระวังโรคตามปัจจัยเสี่ยงอย่างต่อเนื่อง</td><td>ตรวจพบความผิดปกติระยะเริ่มต้น</td></tr>
+    </tbody>
+  </table>
+</div></div></section>
+
+<!-- 06 REPORTING RESULTS (PDF Page 6) -->
+<section class="slide" id="s6"><div class="panel"><div class="inner">
+  <div class="kicker"><svg class="ic"><use href="#ic-report"/></svg>06 · การรายงานผลตรวจสุขภาพ</div>
+  <h2>การรายงานผลตรวจสุขภาพ</h2>
+  <p class="lead">กรอบระยะเวลาการแจ้งผลการตรวจสุขภาพให้ลูกจ้างทราบ:</p>
+  <div class="grid2">
+    <button class="kpi" style="--c:#2a8c82;text-align:left;padding:1rem" data-info="rep_normal">
+      <div class="ic-badge" style="--bg:#e8f3f1;--c:#2a8c82"><svg><use href="#ic-shield"/></svg></div>
+      <div class="kv-lbl">ตรวจสุขภาพปกติ</div>
+      <div class="kv-num" style="font-size:1.7rem;margin:.25rem 0">ภายใน 7 วัน</div>
+      <div class="kv-sub">แจ้งผลให้ลูกจ้างทราบและเก็บบันทึก</div>
+    </button>
+    <button class="kpi" style="--c:#c98a1b;text-align:left;padding:1rem" data-info="rep_abnormal">
+      <div class="ic-badge" style="--bg:#fdf5e6;--c:#c98a1b"><svg><use href="#ic-warn"/></svg></div>
+      <div class="kv-lbl">ผลตรวจสุขภาพผิดปกติ</div>
+      <div class="kv-num" style="font-size:1.7rem;margin:.25rem 0">ภายใน 3 วัน</div>
+      <div class="kv-sub">รีบแจ้งผล ประเมิน และปรับสภาพงาน</div>
+    </button>
+  </div>
+  <div class="callout"><b>สำคัญ:</b> ผลตรวจสุขภาพต้องแจ้งให้ลูกจ้างทราบและเก็บบันทึกอย่างเป็นระบบ เพื่อติดตามแนวโน้มและป้องกันโรค</div>
+</div></div></section>
+
+<!-- 07 LAW ESSENTIALS 1: OCC MED SERVICE (PDF Page 7) -->
+<section class="slide" id="s7"><div class="panel"><div class="inner">
+  <div class="kicker"><svg class="ic"><use href="#ic-steth"/></svg>07 · สาระสำคัญของกฎหมาย (1)</div>
+  <h2>ควบคุมโรคจากการประกอบอาชีพ และโรคจากสิ่งแวดล้อม</h2>
+  <p class="lead"><b>กฎกระทรวงกำหนดมาตรฐานการให้บริการของหน่วยบริการอาชีวเวชกรรม</b></p>
+  <div class="grid2">
+    <button class="card" style="--c:#2a8c82;text-align:left;cursor:pointer" data-info="f_service"><h4>หน่วยบริการ</h4><p>ขึ้นทะเบียนและมีเครื่องมือที่ได้มาตรฐาน</p></button>
+    <button class="card" style="--c:#1d3a5f;text-align:left;cursor:pointer" data-info="q_occmed"><h4>แพทย์</h4><p>แพทย์อาชีวเวชศาสตร์ / แพทย์ที่ผ่านการอบรม</p></button>
+    <button class="card" style="--c:#3f6c99;text-align:left;cursor:pointer" data-info="q_nurse"><h4>พยาบาล</h4><p>พยาบาลอาชีวอนามัยและทีมสนับสนุน</p></button>
+    <button class="card" style="--c:#c98a1b;text-align:left;cursor:pointer" data-info="q_equip"><h4>เครื่องมือเฉพาะทาง</h4><p>ตรวจการได้ยิน สมรรถภาพปอด ภาพรังสี</p></button>
+  </div>
+  <div class="ext-links">
+    <a class="ext-link" href="https://checkmd.tmc.or.th/v3" target="_blank" rel="noopener">🩺 ตรวจสอบรายชื่อแพทย์ (แพทยสภา)</a>
+    <a class="ext-link" href="https://ddc.moph.go.th/uploads/ckeditor2//files/%E0%B8%A1.24(1)%20%E0%B8%81%E0%B8%8E%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%97%E0%B8%A3%E0%B8%A7%E0%B8%87.pdf" target="_blank" rel="noopener">📄 อ่านกฎกระทรวงมาตรฐานหน่วยบริการฯ (PDF)</a>
+  </div>
+  <div class="quote">“หลายครั้งที่เราตรวจสุขภาพพนักงานโดยไม่ได้มองว่า ‘งานนั้นเสี่ยงอะไร’ แต่แพทย์อาชีวเวชศาสตร์จะช่วยให้การตรวจทุกครั้งมีความหมาย ตรงจุด และป้องกันได้จริง”</div>
+</div></div></section>
+
+<!-- 08 NEW SLIDE: STANDARDS SUMMARY (FROM UPLOADED INFOGRAPHICS) -->
+<section class="slide" id="s8"><div class="panel"><div class="inner">
+  <div class="kicker"><svg class="ic"><use href="#ic-building"/></svg>08 · สรุปมาตรฐานหน่วยบริการอาชีวเวชกรรม (พ.ศ. 2567)</div>
+  <h2>มาตรฐาน 3 ด้าน &amp; คุณสมบัติบุคลากร</h2>
+  <div class="kpi3">
+    <button class="kpi" style="--c:#2a8c82;text-align:left" data-info="std_surv">
+      <div class="kv-lbl">1. ด้านการเฝ้าระวัง</div>
+      <div class="kv-sub">ตรวจตามปัจจัยเสี่ยง • Fit to work • RTW • ควบคุมคุณภาพ Lab</div>
+    </button>
+    <button class="kpi" style="--c:#1d3a5f;text-align:left" data-info="std_staff">
+      <div class="kv-lbl">2. ด้านบุคลากร</div>
+      <div class="kv-sub">แพทย์อาชีวฯ/อบรม 2 ด. • พยาบาลอาชีวฯ/อบรม 60 ชม.</div>
+    </button>
+    <button class="kpi" style="--c:#c98a1b;text-align:left" data-info="std_equip">
+      <div class="kv-lbl">3. ด้านเครื่องมือ</div>
+      <div class="kv-sub">ตรวจการได้ยิน • สมรรถภาพปอด • การมองเห็น</div>
+    </button>
+  </div>
+  <div class="hgroup" style="--c:#1d3a5f"><h4>เกณฑ์บุคลากรตามประเภทหน่วยบริการ (คลิกเพื่อดูตารางเต็ม)</h4></div>
+  <ol class="steps">
+    <li><button data-info="svc_inhouse" style="--c:#2a8c82">หน่วยบริการในสถานประกอบกิจการ<small>200–999 คน / ≥ 1,000 คน</small></button></li>
+    <li><button data-info="svc_private" style="--c:#3f6c99">สภากาชาด / เอกชน / องค์กรอาชีวเวชกรรม<small>แพทย์ ≥ 1 • พยาบาล ≥ 2 (+หน่วยเคลื่อนที่)</small></button></li>
+    <li><button data-info="svc_public" style="--c:#1d3a5f">สถานบริการสาธารณสุขของรัฐ<small>หน่วยปฐมภูมิ / ไม่เป็นหน่วยปฐมภูมิ</small></button></li>
+  </ol>
+</div></div></section>
+
+<!-- 08 LAW ESSENTIALS 2: OCCUPATIONAL DISEASES (PDF Page 8) -->
+<section class="slide" id="s9"><div class="panel"><div class="inner">
+  <div class="kicker"><svg class="ic"><use href="#ic-building"/></svg>09 · สาระสำคัญของกฎหมาย (2)</div>
+  <h2>ชื่อหรืออาการสำคัญของโรคจากการประกอบอาชีพ</h2>
+  <p class="lead"><b>ประกาศกระทรวงสาธารณสุข</b> ยกระดับการเฝ้าระวัง ป้องกัน ควบคุมโรคสำคัญ:</p>
+  <div class="hgroup" style="--c:#c98a1b"><h4>1. กลุ่มโรคจากการประกอบอาชีพ (5 โรคหลัก)</h4></div>
+  <ol class="steps">
+    <li><button data-info="b_blood" style="--c:#a4463a">โรคจากตะกั่ว หรือสารประกอบของตะกั่ว<small>Lead</small></button></li>
+    <li><button data-info="b_lung" style="--c:#b9746e">โรคจากฝุ่นซิลิกา<small>Silica</small></button></li>
+    <li><button data-info="cs_main" style="--c:#c98a1b">โรคจากภาวะอับอากาศ<small>Confined Space</small></button></li>
+    <li><button data-info="occ_asbestos" style="--c:#64748b">โรคจากแอสเบสตอส (ใยหิน) / มะเร็งจากใยหิน<small>Asbestos</small></button></li>
+    <li><button data-info="occ_pesticide" style="--c:#2a8c82">โรคหรืออาการสำคัญของพิษจากสารกำจัดศัตรูพืช<small>Pesticides</small></button></li>
+  </ol>
+  <div class="hgroup" style="--c:#3f6c99"><h4>2. กลุ่มโรคจากสิ่งแวดล้อม</h4><div class="chips">
+    <button class="chip" style="--c:#3f6c99" data-info="b_blood">โรคจากตะกั่ว/สารประกอบของตะกั่ว</button>
+    <button class="chip" style="--c:#3f6c99" data-info="env_pm25">โรคหรืออาการที่เกิดจากการสัมผัสฝุ่นละอองไม่เกิน 2.5 ไมครอน (PM2.5)</button>
+  </div></div>
+</div></div></section>
+
+<!-- 09 CONFINED SPACE (PDF Page 9) -->
+<section class="slide" id="s10"><div class="panel"><div class="inner">
+  <div class="kicker"><svg class="ic"><use href="#ic-warn"/></svg>10 · อันตรายจากภาวะอับอากาศ</div>
+  <h2>อันตรายจากภาวะอับอากาศ (Confined Space)</h2>
+  <div class="alert-strip">
+    <div class="ab-big">O₂ &lt; 19.5%</div>
+    <div style="font-size:.82rem;line-height:1.35"><b>อันตรายถึงชีวิต:</b> ขาดออกซิเจน &amp; ก๊าซพิษ (CO, H₂S, CH₄, CO₂) • เหตุฉุกเฉิน <b>โทร 1669</b></div>
+  </div>
+  <div class="hgroup" style="--c:#c98a1b"><h4>พื้นที่เสี่ยงและปัจจัยเสี่ยง</h4><div class="chips">
+    <button class="chip" style="--c:#c98a1b" data-info="cs_places">บ่อ/หลุม • ไซโล • อุโมงค์ • ห้องเก็บปลา • โรงเพาะเห็ด</button>
+    <button class="chip" style="--c:#a4463a" data-info="cs_behavior">ไม่ใส่ PPE • ร่างกายไม่พร้อม • ประกายไฟ</button>
+  </div></div>
+  <div class="hgroup" style="--c:#1d3a5f"><h4>อาการเบื้องต้น &amp; อาการแสดง</h4><div class="chips">
+    <button class="chip" style="--c:#1d3a5f" data-info="cs_symp">ปวดหัว วิงเวียน หน้ามืด • คลื่นไส้ • หายใจไม่สะดวก • ชักเกร็ง หมดสติ เสียชีวิต</button>
+  </div></div>
+  <div class="hgroup" style="--c:#2a8c82"><h4>วิธีการป้องกันตนเอง</h4><div class="chips">
+    <button class="chip" style="--c:#2a8c82" data-info="cs_prev">1. ป้ายเตือนชัดเจน</button>
+    <button class="chip" style="--c:#2a8c82" data-info="cs_prev">2. ตรวจวัด O₂ / ก๊าซพิษ</button>
+    <button class="chip" style="--c:#2a8c82" data-info="cs_prev">3. อุปกรณ์ช่วยหายใจ</button>
+    <button class="chip" style="--c:#2a8c82" data-info="cs_prev">4. อบรม &amp; แผนฉุกเฉิน (1669)</button>
+  </div></div>
+</div></div></section>
+
+<!-- 10 RISK ANALYSIS (PDF Page 10) -->
+<section class="slide" id="s11"><div class="panel"><div class="inner">
+  <div class="kicker"><svg class="ic"><use href="#ic-search"/></svg>11 · การวิเคราะห์ความเสี่ยง</div>
+  <h2>การวิเคราะห์สุขภาพในการทำงานอย่างมีประสิทธิภาพ</h2>
+  <p class="lead">การวิเคราะห์ความเสี่ยงด้านสุขภาพเป็นขั้นตอนสำคัญในการวางแผนและจัดการสุขภาพของพนักงาน เพื่อให้ทำงานอย่างปลอดภัยและมีประสิทธิภาพสูงสุด</p>
+  <ol class="steps">
+    <li><button data-info="r1" style="--c:#2a8c82">เป้าหมาย: รู้ก่อน ป้องกันได้<small>Proactive Prevention</small></button></li>
+    <li><button data-info="r2" style="--c:#c98a1b">วิเคราะห์สิ่งคุกคาม 4 ด้าน (กายภาพ • ชีวภาพ • เคมี • การยศาสตร์และจิตสังคม)<small>Hazard Analysis</small></button></li>
+    <li><button data-info="r3" style="--c:#3f6c99">แยกกลุ่มเสี่ยง (SEG)<small>Risk Grouping</small></button></li>
+    <li><button data-info="r5" style="--c:#1d3a5f">วางแผนตรวจเฉพาะกลุ่ม<small>Targeted Surveillance</small></button></li>
+  </ol>
+  <div class="quote amber">“ถ้าไม่รู้ว่าความเสี่ยงอยู่ตรงไหน ก็ตรวจไม่ถูกจุด การวิเคราะห์ความเสี่ยงคือหัวใจของอาชีวอนามัย”</div>
+</div></div></section>
+
+<!-- 11 OCCUPATIONAL DISEASE EXAMPLES (PDF Page 11) -->
+<section class="slide" id="s12"><div class="panel"><div class="inner">
+  <div class="kicker"><svg class="ic"><use href="#ic-lungs"/></svg>12 · ตัวอย่างโรคจากการทำงาน</div>
+  <h2>ตัวอย่างโรคจากการทำงานที่พบบ่อย</h2>
+  <table class="cmp">
+    <thead><tr><th>ประเภทงาน / สิ่งคุกคาม</th><th>โรคที่เสี่ยง</th><th>การตรวจที่เหมาะสม</th></tr></thead>
+    <tbody>
+      <tr><td>เสียงดัง</td><td>สูญเสียการได้ยิน</td><td><button class="chip" style="--c:#c98a1b" data-info="b_ear">Audiometry</button></td></tr>
+      <tr><td>สารเคมี</td><td>ตับ / ไตผิดปกติ</td><td><button class="chip" style="--c:#a4463a" data-info="b_blood">Blood / Urine test</button></td></tr>
+      <tr><td>ฝุ่น</td><td>โรคปอดอักเสบ / ซิลิโคสิส</td><td><button class="chip" style="--c:#b9746e" data-info="b_lung">PFT / X-ray</button></td></tr>
+      <tr><td>ท่าซ้ำซาก</td><td>กล้ามเนื้ออักเสบ</td><td><button class="chip" style="--c:#2a8c82" data-info="b_msk">Ergonomic evaluation</button></td></tr>
+    </tbody>
+  </table>
+  <div class="hgroup" style="--c:#1d3a5f;margin-top:.65rem"><h4>7 โรคร้ายวัยทำงานที่พบมากที่สุดในไทย (อัตราป่วย/แสนคน)</h4></div>
+  <div class="stat-bars" data-info="top7" style="cursor:pointer" title="คลิกเพื่อดูรายละเอียด">
+    <div class="sbar"><span class="sbar-name">1. กระดูกและกล้ามเนื้อ</span><div class="sbar-track"><div class="sbar-fill" style="width:100%;--c:#c98a1b"></div></div><span class="sbar-val">167</span></div>
+    <div class="sbar"><span class="sbar-name">2. ได้ยินเสื่อมจากเสียงดัง</span><div class="sbar-track"><div class="sbar-fill" style="width:42.5%;--c:#3f6c99"></div></div><span class="sbar-val">71</span></div>
+    <div class="sbar"><span class="sbar-name">3. พิษสารกำจัดศัตรูพืช</span><div class="sbar-track"><div class="sbar-fill" style="width:10.2%;--c:#2a8c82"></div></div><span class="sbar-val">17</span></div>
+    <div class="sbar"><span class="sbar-name">4. ซิลิโคสิส / 5. แอสเบสโตสิส</span><div class="sbar-track"><div class="sbar-fill" style="width:2.5%;--c:#b9746e"></div></div><span class="sbar-val">0.3</span></div>
+    <div class="sbar"><span class="sbar-name">6. ตัวทำละลาย / 7. โลหะหนัก</span><div class="sbar-track"><div class="sbar-fill" style="width:1.5%;--c:#64748b"></div></div><span class="sbar-val">0.1</span></div>
+  </div>
+  <div class="quote">“ผลตรวจสุขภาพคือสัญญาณเตือนล่วงหน้า เราควรใช้ข้อมูลนี้เพื่อป้องกันก่อนสายเกินไป”</div>
+</div></div></section>
+
+<!-- 12 USING CHECKUP RESULTS (PDF Page 12) -->
+<section class="slide" id="s13"><div class="panel"><div class="inner">
+  <div class="kicker"><svg class="ic"><use href="#ic-tree"/></svg>13 · การใช้ผลตรวจสุขภาพ</div>
+  <h2>การนำข้อมูลผลตรวจสุขภาพมาใช้จริง</h2>
+  <p class="lead">การวิเคราะห์แนวโน้มสุขภาพรายปีช่วยให้ทีม HR ปรับปรุงสภาพแวดล้อมการทำงานได้อย่างมีประสิทธิภาพ โดยทำงานร่วมกับฝ่ายความปลอดภัยและแพทย์</p>
+  <ol class="steps">
+    <li><button data-info="use_trend" style="--c:#1d3a5f">วิเคราะห์แนวโน้มสุขภาพประจำปี<small>Annual Health Trend</small></button></li>
+    <li><button data-info="use_meet" style="--c:#3f6c99">ประชุมร่วม HR / Safety / แพทย์<small>Joint Review</small></button></li>
+    <li><button data-info="d_control" style="--c:#2a8c82">ปรับสิ่งแวดล้อมการทำงาน<small>Workplace Improvement</small></button></li>
+    <li><button data-info="use_esg" style="--c:#4f8a5b">ใช้เป็นข้อมูลในรายงาน CSR / ESG<small>CSR &amp; ESG Reporting</small></button></li>
+  </ol>
+  <div class="quote amber">“ข้อมูลสุขภาพที่ดี ไม่ใช่แค่ตัวเลขในกระดาษ แต่คือเครื่องมือช่วยให้บริหารคนและองค์กรอย่างยั่งยืน”</div>
+</div></div></section>
+
+<!-- 13 WORKPLACE CASE EXAMPLES (PDF Page 13) -->
+<section class="slide" id="s14"><div class="panel"><div class="inner">
+  <div class="kicker"><svg class="ic"><use href="#ic-factory"/></svg>14 · ตัวอย่างการนำไปใช้ในสถานประกอบการ</div>
+  <h2>ตัวอย่างการนำผลตรวจสุขภาพไปใช้จริง</h2>
+  <div class="kpi3">
+    <button class="kpi" style="--c:#c98a1b" data-info="case_food">
+      <div class="kv-lbl">โรงงานอาหาร</div>
+      <div class="kv-num" style="margin:.25rem 0">−10 dB</div>
+      <div class="kv-sub">ผลตรวจหูผิดปกติ → ปรับลดเสียง</div>
+    </button>
+    <button class="kpi" style="--c:#3f6c99" data-info="case_chem">
+      <div class="kv-lbl">โรงงานเคมี</div>
+      <div class="kv-num" style="margin:.25rem 0">+PPE</div>
+      <div class="kv-sub">ระคายเคือง/กลิ่น → ลดการสัมผัส</div>
+    </button>
+    <button class="kpi" style="--c:#2a8c82" data-info="case_serv">
+      <div class="kv-lbl">บริษัทบริการ</div>
+      <div class="kv-num" style="margin:.25rem 0">−15%</div>
+      <div class="kv-sub">Health Day → ลดภาวะอ้วน</div>
+    </button>
+  </div>
+  <div class="quote">“องค์กรที่ใส่ใจสุขภาพแรงงาน จะได้ทั้งผลงานดี ขวัญกำลังใจดี และความยั่งยืน”</div>
+</div></div></section>
+
+<!-- 15 FOLLOW-UP SYSTEM -->
+<section class="slide" id="s15"><div class="panel"><div class="inner">
+  <div class="kicker"><svg class="ic"><use href="#ic-cycle"/></svg>15 · ระบบดูแลต่อเนื่องหลังตรวจสุขภาพ</div>
+  <h2>ตรวจสุขภาพแล้ว ต้องมีระบบดูแลต่อ<br><span style="color:var(--teal)">ไม่ใช่ตรวจเสร็จแล้วจบ</span></h2>
+  <div class="hgroup" style="--c:#2a8c82"><h4>1. แบ่งผลตรวจสุขภาพเป็น 3 กลุ่ม</h4></div>
+  <div class="kpi3" style="margin:.45rem 0">
+    <button class="kpi" style="--c:#2a8c82;text-align:left;padding:.55rem" data-info="fu_normal">
+      <div class="kv-lbl" style="color:#2a8c82">กลุ่มปกติ (Normal)</div>
+      <div class="kv-sub">ตรวจตามรอบ และป้องกันความเสี่ยงต่อเนื่อง</div>
+    </button>
+    <button class="kpi" style="--c:#c98a1b;text-align:left;padding:.55rem" data-info="fu_risk">
+      <div class="kv-lbl" style="color:#b7791f">กลุ่มเริ่มเสี่ยง (At Risk)</div>
+      <div class="kv-sub">ผลยังปกติ แต่เริ่มเปลี่ยน ต้องติดตามแนวโน้ม</div>
+    </button>
+    <button class="kpi" style="--c:#a4463a;text-align:left;padding:.55rem" data-info="fu_abn">
+      <div class="kv-lbl" style="color:#a4463a">กลุ่มผิดปกติ (Abnormal)</div>
+      <div class="kv-sub">ตรวจยืนยัน ประเมินเพิ่ม แพทย์อาชีวฯ ร่วมดูแล</div>
+    </button>
+  </div>
+  <div class="hgroup" style="--c:#1d3a5f"><h4>2. ใครต้องรับผิดชอบ?</h4></div>
+  <ol class="steps" style="margin:.35rem 0">
+    <li><button data-info="fu_doc" style="--c:#3f6c99;font-size:.86rem;padding:.35rem .6rem">แพทย์ผู้ตรวจ: คัดกรอง ติดตาม และส่งต่อเมื่อจำเป็น</button></li>
+    <li><button data-info="fu_occmed" style="--c:#2a8c82;font-size:.86rem;padding:.35rem .6rem">แพทย์เฉพาะทางอาชีวเวชศาสตร์: ดูแลเคสซับซ้อนและวางแผนเฝ้าระวังร่วมกัน</button></li>
+    <li><button data-info="fu_jp" style="--c:#0f2742;font-size:.86rem;padding:.35rem .6rem">จป. และสถานประกอบการ: นำผลเฝ้าระวังไปปรับปรุงความปลอดภัยในการทำงาน</button></li>
+  </ol>
+  <div class="callout" style="margin:.55rem 0 0;cursor:pointer" data-info="fu_record">
+    <b>3. สิ่งที่ควรพัฒนา (ข้อเสนอพัฒนาระบบ ไม่ใช่ข้อบังคับใหม่ทั้งหมดตามกฎหมายปัจจุบัน):</b><br>
+    • ไม่ควรเปลี่ยนแพทย์ทุกปีโดยขาดการส่งต่อข้อมูล ต้องมีผู้รับผิดชอบต่อเนื่องและเทียบผลย้อนหลังได้<br>
+    • บันทึกในเอกสารตรวจสุขภาพฯ ก.แรงงานให้ชัด: <b>ชื่อแพทย์ • ผลตรวจตามปัจจัยเสี่ยง • ผลย้อนหลัง • แผนติดตาม/ส่งต่อ</b>
+  </div>
+</div></div></section>
+
+<!-- 16 HEALTHY ORGANIZATION (PDF Page 14) -->
+<section class="slide" id="s16"><div class="panel"><div class="inner">
+  <div class="kicker"><svg class="ic"><use href="#ic-shield"/></svg>16 · แนวทางสร้างองค์กรสุขภาพดี</div>
+  <h2>แนวทางสร้างองค์กรสุขภาพดี</h2>
+  <p class="lead">การสร้างวัฒนธรรมสุขภาพดีในสถานประกอบการเริ่มต้นได้จากกิจกรรมที่ทำได้จริง:</p>
+  <div class="grid2">
+    <button class="kpi" style="--c:#a4463a;text-align:left;padding:.75rem .85rem" data-info="well_smoke">
+      <div class="ic-badge" style="--bg:#fdeaea;--c:#a4463a"><svg><use href="#ic-lungs"/></svg></div>
+      <div class="kv-lbl">โครงการเลิกบุหรี่</div><div class="kv-sub">ลดความเสี่ยงโรคทางเดินหายใจ</div>
+    </button>
+    <button class="kpi" style="--c:#2a8c82;text-align:left;padding:.75rem .85rem" data-info="well_ex">
+      <div class="ic-badge" style="--bg:#e8f3f1;--c:#2a8c82"><svg><use href="#ic-cycle"/></svg></div>
+      <div class="kv-lbl">ส่งเสริมการออกกำลังกาย</div><div class="kv-sub">จัดพื้นที่เดิน กิจกรรมขยับร่างกาย</div>
+    </button>
+    <button class="kpi" style="--c:#4f8a5b;text-align:left;padding:.75rem .85rem" data-info="well_corner">
+      <div class="ic-badge" style="--bg:#eaf4ec;--c:#4f8a5b"><svg><use href="#ic-shield"/></svg></div>
+      <div class="kv-lbl">มุมสุขภาพในโรงงาน</div><div class="kv-sub">โภชนาการดี พักดื่มน้ำ</div>
+    </button>
+    <button class="kpi" style="--c:#3f6c99;text-align:left;padding:.75rem .85rem" data-info="well_mental">
+      <div class="ic-badge" style="--bg:#e8eff7;--c:#3f6c99"><svg><use href="#ic-people"/></svg></div>
+      <div class="kv-lbl">ให้คำปรึกษาสุขภาพจิต</div><div class="kv-sub">ดูแลความเครียดและภาวะหมดไฟ</div>
+    </button>
+  </div>
+  <div class="quote amber">“เริ่มจากสิ่งเล็ก ๆ เช่น จัดพื้นที่เดิน หรือให้เวลาพักดื่มน้ำ นั่นคือจุดเริ่มของวัฒนธรรมสุขภาพดี”</div>
+</div></div></section>
+
+<!-- 15 HR & EXECUTIVES ROLE (PDF Page 15) -->
+<section class="slide" id="s17"><div class="panel"><div class="inner">
+  <div class="kicker"><svg class="ic"><use href="#ic-hub"/></svg>17 · บทบาทของ HR และผู้บริหาร</div>
+  <h2>บทบาทของ HR และผู้บริหาร</h2>
+  <div class="quote">คีย์เวิร์ด: “HR คือฟันเฟืองสำคัญของระบบสุขภาพแรงงาน”</div>
+  <p class="lead"><b>HR / ผู้บริหาร ทำอะไรได้บ้าง:</b></p>
+  <ul class="checklist">
+    <li>จัดระบบตรวจสุขภาพรายปีตามปัจจัยเสี่ยง</li>
+    <li>ประสานงานกับแพทย์อาชีวเวชศาสตร์และ จป.</li>
+    <li>สื่อสารให้พนักงานเข้าใจและให้ความร่วมมือ</li>
+    <li>สนับสนุนงบประมาณและนโยบายสร้างเสริมสุขภาพ</li>
+  </ul>
+  <div class="quote amber">“เมื่อ HR เข้าใจงานอาชีวอนามัย สุขภาพแรงงานก็จะกลายเป็นส่วนหนึ่งของวัฒนธรรมองค์กร”</div>
+</div></div></section>
+
+<!-- 16 SUMMARY (PDF Page 16) -->
+<section class="slide" id="s18"><div class="panel"><div class="inner">
+  <div class="kicker"><svg class="ic"><use href="#ic-shield"/></svg>18 · สรุป</div>
+  <h2>สรุป: การลงทุนด้านสุขภาพ</h2>
+  <div class="quote">“การลงทุนด้านสุขภาพ คือการลงทุนที่ให้ผลตอบแทนดีที่สุด”</div>
+  <ol class="big4">
+    <li><button style="--c:#2a8c82" data-info="sum_1"><span class="n">1</span>สุขภาพดี → ผลงานดี</button></li>
+    <li><button style="--c:#1d3a5f" data-info="sum_2"><span class="n">2</span>ป้องกันก่อนรักษา</button></li>
+    <li><button style="--c:#3f6c99" data-info="sum_3"><span class="n">3</span>คนสุขภาพดี = องค์กรยั่งยืน</button></li>
+  </ol>
+  <div class="final">🙏 ขอบคุณครับ<br><span>“คนทำงานสุขภาพดี คือหัวใจขององค์กรที่มั่นคง”</span></div>
+  <p class="muted" style="margin-top:.8rem">บรรยายโดย นพ. เฉลิมรัฐ มีอยู่เต็ม • จัดเรียงเนื้อหาตามเอกสารการบรรยาย “การดูแล สร้างเสริม สุขภาพพนักงาน แนวทางอาชีวเวชศาสตร์”</p>
+</div></div></section>
+
+</main>
+
+<script src="slide_assets/pics_data.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* =========================================================
+   A. CONFIG
+   ========================================================= */
+const C = { navy:0x0f2742, navy2:0x1d3a5f, slate:0x64748b, slateD:0x334155, slateL:0xcbd5e1, paper:0xf1f4f7,
+  white:0xf8fafc, teal:0x2a8c82, tealL:0x8cc5bc, amber:0xc98a1b, red:0xa4463a, skin:0xd7b08e, steel:0x8a97a8,
+  blue:0x3f6c99, violet:0x6b6f8f, dust:0xa48f6e, green:0x4f8a5b };
+const TAU = Math.PI * 2;
+const IS_MOBILE = matchMedia('(max-width: 900px)').matches;
+let motionOK = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FONT = 'Sarabun, "Noto Sans Thai", Tahoma, sans-serif';
+const hex  = c => '#' + c.toString(16).padStart(6, '0');
+const hexA = (c, a) => `rgba(${(c>>16)&255},${(c>>8)&255},${c&255},${a})`;
+
+/* =========================================================
+   B. EDUCATIONAL CONTENT (popup data)
+   t = Thai title, en = English term, p = bullets, ex/fx = examples/effects,
+   flow = [hazard, exposure, disease, surveillance], v = verification placeholder
+   ========================================================= */
+const INFO = {
+  /* ---- Hero ---- */
+  noise:{t:'เครื่องจักร → เสียงดัง',en:'Noise',p:['เสียงดังต่อเนื่องเป็นเวลานานทำลายเซลล์ขนในหูชั้นใน','ผลกระทบ: ประสาทหูเสื่อมจากเสียงดัง (Noise-induced hearing loss) ซึ่งมักเป็นถาวร','การเฝ้าระวัง: ตรวจสมรรถภาพการได้ยิน (Audiometry) เทียบกับผลพื้นฐาน','การควบคุม: ลดเสียงที่แหล่งกำเนิด → ทางผ่าน → PPE']},
+  chem:{t:'ถังสารเคมี → การสัมผัสสารเคมี',en:'Chemical exposure',p:['ทางเข้าสู่ร่างกาย: การหายใจ การสัมผัสผิวหนัง การกลืนกิน','ข้อมูลตั้งต้น: บัญชีสารเคมี เอกสารข้อมูลความปลอดภัย (SDS) และผลตรวจวัด','เลือกการเฝ้าระวังตามชนิดสาร เช่น Biological monitoring']},
+  silica:{t:'ฝุ่นในอากาศ → ซิลิกา / ระบบทางเดินหายใจ',en:'Respirable crystalline silica',p:['พบในงานตัด เจียร ขัด หิน คอนกรีต ทราย','ฝุ่นขนาดเล็กเข้าถึงถุงลมปอดได้','อาจก่อโรคซิลิโคสิส (Silicosis) ซึ่งมักใช้เวลาหลายปี','การเฝ้าระวัง: ภาพรังสีทรวงอก และสมรรถภาพปอด ตามข้อกำหนดและดุลยพินิจแพทย์']},
+  worker:{t:'พนักงาน → การเฝ้าระวังสุขภาพ',en:'Health surveillance',p:['พนักงานคือศูนย์กลางของระบบ','รายการตรวจต้องสัมพันธ์กับสิ่งที่สัมผัสจริง','ใช้ผลรายบุคคลและแนวโน้มรายกลุ่มเพื่อป้องกัน']},
+  doctor:{t:'แพทย์ → อาชีวเวชศาสตร์',en:'Occupational medicine',p:['ออกแบบโปรแกรมตรวจตามความเสี่ยง','แปลผลโดยเชื่อมโยงกับการสัมผัส','ประเมินความพร้อมในการทำงานและ Return to Work','ให้คำแนะนำการป้องกันแก่สถานประกอบการ']},
+  jp:{t:'จป. → ประเมินความเสี่ยงและควบคุม',en:'Safety Officer',p:['ระบุอันตรายในพื้นที่ทำงานจริง','ส่งข้อมูลการสัมผัสให้แพทย์','ติดตามว่ามาตรการควบคุมได้ผลจริง']},
+  vent:{t:'ระบบระบายอากาศเฉพาะที่',en:'Local exhaust ventilation',p:['ดูดจับฝุ่นหรือไอสารเคมีที่แหล่งกำเนิด','เป็นมาตรการทางวิศวกรรม อยู่ลำดับสูงกว่า PPE (Hierarchy of Controls)','ต้องตรวจสอบประสิทธิภาพเป็นระยะ']},
+  exam:{t:'จุดตรวจสุขภาพ',en:'Examination station',p:['การตรวจตามปัจจัยเสี่ยงไม่ใช่การตรวจสุขภาพทั่วไป','รายการตรวจกำหนดจากปัจจัยเสี่ยงที่สัมผัส','ผลตรวจต้องย้อนกลับไปปรับปรุงสภาพการทำงาน']},
+  ppe:{t:'อุปกรณ์คุ้มครองความปลอดภัยส่วนบุคคล',en:'PPE',p:['เป็นด่านสุดท้ายของลำดับการควบคุม','ต้องเลือกให้ตรงอันตราย ใส่ถูกวิธี และพอดีกับผู้ใช้','ไม่ใช้แทนการควบคุมที่แหล่งกำเนิด']},
+  /* ---- Cycle ---- */
+  c_hazard:{t:'สิ่งคุกคาม',en:'Hazard',p:['สิ่งที่อาจก่ออันตรายต่อสุขภาพ','กายภาพ • เคมี • ชีวภาพ • การยศาสตร์ • จิตสังคม']},
+  c_exposure:{t:'การสัมผัส',en:'Exposure',p:['สิ่งคุกคามก่อผลต่อสุขภาพเมื่อมีการสัมผัส','พิจารณา: ชนิด ระดับ ระยะเวลา ความถี่ ช่องทาง']},
+  c_worker:{t:'คนทำงาน',en:'Worker',p:['แต่ละคนไวต่อสิ่งคุกคามไม่เท่ากัน','ปัจจัยบุคคล: อายุ โรคประจำตัว การตั้งครรภ์ ประวัติการทำงาน']},
+  c_surv:{t:'การเฝ้าระวังสุขภาพ',en:'Health Surveillance',p:['ตรวจตามปัจจัยเสี่ยงอย่างเป็นระบบและต่อเนื่อง','เทียบกับผลพื้นฐาน (Baseline)']},
+  c_detect:{t:'ตรวจพบความผิดปกติ',en:'Early Detection',p:['พบความผิดปกติตั้งแต่ระยะแรก','ดูทั้งรายบุคคลและแนวโน้มรายกลุ่ม']},
+  c_prevent:{t:'ป้องกันและควบคุม',en:'Prevention & Control',p:['ย้อนกลับไปแก้ที่สิ่งคุกคามและการสัมผัส','กำจัด → ทดแทน → วิศวกรรม → บริหารจัดการ → PPE']},
+  c_rtw:{t:'กลับเข้าทำงาน',en:'Return to Work',p:['ประเมินความพร้อมและปรับงานให้เหมาะสม','จากนั้นวงจรการเฝ้าระวังเริ่มต่อไป']},
+  /* ---- Laws ---- */
+  law1:{t:'พ.ร.บ.ความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน พ.ศ. 2554',en:'OSH Act B.E. 2554 (2011)',p:['กรอบกฎหมายหลักด้านความปลอดภัยและอาชีวอนามัยในสถานประกอบการ','เกี่ยวข้องกับบทบาทของนายจ้างและ จป. ในการจัดการความเสี่ยง'],v:'ระบุมาตราที่เกี่ยวข้อง หน้าที่ของนายจ้าง และบทกำหนดโทษ จากตัวบทฉบับปัจจุบัน'},
+  law2:{t:'กฎกระทรวงกำหนดมาตรฐานการตรวจสุขภาพลูกจ้างซึ่งทำงานเกี่ยวกับปัจจัยเสี่ยง พ.ศ. 2563',en:'Ministerial Regulation 2020',p:['เกี่ยวข้องโดยตรงกับการตรวจสุขภาพตามปัจจัยเสี่ยง','เอกสารต้นฉบับระบุช่วงการตรวจ: ก่อนเริ่มงาน • ระหว่างทำงาน • เมื่อเปลี่ยนงาน/กลับมาหลังเจ็บป่วย'],v:'ตรวจสอบนิยามปัจจัยเสี่ยง คุณสมบัติแพทย์ผู้ตรวจ ระยะเวลา และการแจ้งผล จากตัวบท'},
+  law3:{t:'พ.ร.บ.ควบคุมโรคจากการประกอบอาชีพและโรคจากสิ่งแวดล้อม พ.ศ. 2562',en:'Occupational & Environmental Disease Control Act 2019',p:['เกี่ยวข้องกับการเฝ้าระวัง ป้องกัน และควบคุมโรคจากการประกอบอาชีพ','มีประกาศกระทรวงสาธารณสุข เรื่อง ชื่อหรืออาการสำคัญของโรคจากการประกอบอาชีพ'],v:'ตรวจสอบหน้าที่การแจ้ง/รายงาน ผู้มีหน้าที่ และกรอบเวลาจากตัวบทและประกาศ'},
+  law4:{t:'กฎหมายมาตรฐานและการขึ้นทะเบียนหน่วยบริการอาชีวเวชกรรม',en:'Occupational health service standards',p:['เอกสารต้นฉบับอ้างถึง: กฎกระทรวงกำหนดมาตรฐานการให้บริการของหน่วยบริการอาชีวเวชกรรม','องค์ประกอบ: หน่วยบริการ • แพทย์ • พยาบาล'],v:'ระบุชื่อฉบับเต็ม ปี พ.ศ. กฎหมายแม่บท และขั้นตอนการขึ้นทะเบียนที่ใช้บังคับปัจจุบัน'},
+  /* ---- Hazards ---- */
+  h_noise:{t:'เสียงดัง',en:'Noise',ex:'งานปั๊มโลหะ เครื่องอัด ทอผ้า งานเจียร',fx:'ประสาทหูเสื่อม เสียงดังในหู (Tinnitus) สื่อสารยากขึ้น และเสี่ยงอุบัติเหตุมากขึ้น'},
+  h_heat:{t:'ความร้อน',en:'Heat stress',ex:'หน้าเตาหลอม งานกลางแจ้ง ห้องหม้อไอน้ำ',fx:'ตะคริวจากความร้อน อ่อนเพลียจากความร้อน และโรคลมร้อน (Heat stroke) ซึ่งเป็นภาวะฉุกเฉิน'},
+  h_vib:{t:'ความสั่นสะเทือน',en:'Vibration',ex:'สว่านกระแทก เครื่องเจียรมือ การขับรถยก/รถบรรทุก',fx:'ถ้าสั่นที่มือ-แขน อาจเกิดกลุ่มอาการจากการสั่นสะเทือน (HAVS) ถ้าสั่นทั้งร่างกาย อาจทำให้ปวดหลัง'},
+  h_rad:{t:'รังสี',en:'Radiation',ex:'รังสีเอกซ์ในงานการแพทย์/อุตสาหกรรม และรังสี UV จากงานเชื่อม',fx:'ขึ้นกับชนิดและปริมาณรังสี เช่น ผลต่อผิวหนังและตา รวมถึงความเสี่ยงระยะยาว'},
+  h_lead:{t:'ตะกั่ว',en:'Lead',ex:'งานผลิต/รีไซเคิลแบตเตอรี่ หลอมโลหะ สีบางชนิด',fx:'โลหิตจาง ปวดท้อง ผลต่อระบบประสาทและไต'},
+  h_solv:{t:'ตัวทำละลาย',en:'Organic solvents',ex:'ทินเนอร์ งานพ่นสี กาว งานล้างคราบไขมัน',fx:'มึนงง ปวดศีรษะ ระคายเคือง ระยะยาวอาจมีผลต่อระบบประสาท (ขึ้นกับชนิดสาร)'},
+  h_dust:{t:'ฝุ่น',en:'Dust',ex:'ซิลิกา ฝุ่นฝ้าย ฝุ่นไม้ แร่ใยหิน',fx:'โรคปอดจากฝุ่น (Pneumoconiosis) และโรคหืดจากการทำงาน'},
+  h_fume:{t:'ฟูมโลหะ',en:'Metal fumes',ex:'งานเชื่อม หลอม ตัดโลหะ',fx:'ไข้จากฟูมโลหะ (Metal fume fever) ระคายเคืองทางเดินหายใจ และผลเฉพาะของโลหะแต่ละชนิด'},
+  h_virus:{t:'ไวรัส',en:'Viruses',ex:'บุคลากรทางการแพทย์ ห้องปฏิบัติการ',fx:'เช่น ไวรัสตับอักเสบบีจากเข็มหรือของมีคม และการติดเชื้อทางเดินหายใจ'},
+  h_bact:{t:'แบคทีเรีย',en:'Bacteria',ex:'โรงพยาบาล ปศุสัตว์ โรงฆ่าสัตว์ งานบำบัดน้ำเสีย',fx:'เช่น วัณโรค เลปโตสไปโรสิส ขึ้นกับลักษณะงาน'},
+  h_rep:{t:'งานซ้ำซาก',en:'Repetitive work',ex:'สายการผลิต งานประกอบชิ้นงาน งานคีย์ข้อมูล',fx:'เอ็นอักเสบ และกลุ่มอาการที่ข้อมือ เช่น Carpal tunnel syndrome'},
+  h_manual:{t:'การยกเคลื่อนย้าย',en:'Manual handling',ex:'คลังสินค้า งานขนถ่ายวัสดุ',fx:'ปวดหลังส่วนล่าง บาดเจ็บกล้ามเนื้อและหมอนรองกระดูก'},
+  h_post:{t:'ท่าทางการทำงาน',en:'Awkward posture',ex:'ก้ม บิดตัว ยืนหรือนั่งนาน ยกแขนเหนือไหล่',fx:'ปวดคอ บ่า ไหล่ และหลัง'},
+  h_stress:{t:'ความเครียดจากงาน',en:'Work-related stress',ex:'งานหนัก ทำงานเป็นกะ ขาดการสนับสนุน',fx:'นอนไม่หลับ ภาวะหมดไฟ ปัญหาสุขภาพจิต'},
+  /* ---- Risk assessment ---- */
+  z_noise:{t:'โซนเครื่องจักร',en:'Noise zone',p:['ตรวจวัดระดับเสียงในพื้นที่','พนักงานในโซนนี้เป็นกลุ่มที่สัมผัสเสียงดัง','ควรพิจารณาตรวจสมรรถภาพการได้ยิน']},
+  z_chem:{t:'โซนสารเคมี',en:'Chemical zone',p:['จัดทำบัญชีสารเคมีพร้อม SDS','ตรวจวัดความเข้มข้นในบรรยากาศการทำงาน','เลือกรายการตรวจตามชนิดสาร']},
+  z_dust:{t:'โซนงานฝุ่น',en:'Dust zone',p:['ระบุชนิดฝุ่น เช่น ซิลิกา','ควรพิจารณาภาพรังสีทรวงอกและการตรวจสมรรถภาพปอด']},
+  z_office:{t:'สำนักงาน',en:'Office / low exposure',p:['ความเสี่ยงหลัก: การยศาสตร์ การใช้คอมพิวเตอร์ ความเครียด','ไม่ใช่ทุกคนต้องตรวจรายการเดียวกัน']},
+  r1:{t:'ระบุสิ่งคุกคาม',en:'Hazard Identification',p:['เดินสำรวจพื้นที่ (Walk-through survey)','ใช้บัญชีสารเคมี ข้อมูลกระบวนการผลิต และเครื่องจักร']},
+  r2:{t:'ประเมินการสัมผัส',en:'Exposure Assessment',p:['ใครสัมผัสอะไร ระดับเท่าไร นานแค่ไหน','ใช้ผลตรวจวัดสภาพแวดล้อมการทำงานประกอบ']},
+  r3:{t:'กลุ่มผู้สัมผัสคล้ายกัน',en:'Similar Exposure Group (SEG)',p:['จัดกลุ่มพนักงานที่ลักษณะการสัมผัสใกล้เคียงกัน','ช่วยวางแผนการตรวจและวิเคราะห์ผลรายกลุ่ม']},
+  r4:{t:'ประเมินความเสี่ยงต่อสุขภาพ',en:'Health Risk Assessment',p:['พิจารณาระดับการสัมผัสร่วมกับความรุนแรงของผลกระทบ','ใช้จัดลำดับความสำคัญของการควบคุม']},
+  r5:{t:'โปรแกรมเฝ้าระวังสุขภาพ',en:'Health Surveillance Program',p:['กำหนดรายการตรวจ ความถี่ และกลุ่มเป้าหมายตามความเสี่ยง','จป. และแพทย์ออกแบบร่วมกัน']},
+  /* ---- Timeline ---- */
+  t_pre:{t:'ก่อนเริ่มงาน',en:'Pre-placement',p:['เก็บข้อมูลพื้นฐาน (Baseline)','ประเมินว่าเหมาะกับงานที่จะทำหรือไม่']},
+  t_during:{t:'ระหว่างทำงาน',en:'Periodic',p:['ตรวจเป็นระยะ ติดตามการเปลี่ยนแปลงเทียบกับ Baseline']},
+  t_risk:{t:'ตรวจตามปัจจัยเสี่ยง',en:'Risk-based surveillance',p:['รายการตรวจกำหนดจากสิ่งที่สัมผัส','แตกต่างจากการตรวจสุขภาพทั่วไป']},
+  t_change:{t:'เปลี่ยนงาน',en:'Job change',p:['เมื่อปัจจัยเสี่ยงเปลี่ยน ต้องทบทวนรายการตรวจ','เก็บ Baseline ใหม่ตามความเสี่ยงของงานใหม่']},
+  t_ill:{t:'เจ็บป่วย/บาดเจ็บ',en:'Illness / Injury',p:['พิจารณาว่าเกี่ยวข้องกับงานหรือไม่','เริ่มวางแผนการกลับเข้าทำงาน']},
+  t_rtw:{t:'กลับเข้าทำงาน',en:'Return to Work',p:['ประเมินความพร้อมก่อนกลับไปทำงานเดิมหรืองานที่ปรับแล้ว']},
+  t_exit:{t:'ก่อนออกจากงาน',en:'Exit examination',p:['บันทึกสถานะสุขภาพเมื่อสิ้นสุดการสัมผัส','มีประโยชน์กับโรคที่มีระยะแฝงนาน'],v:'ตรวจสอบว่ากฎหมายกำหนดให้ตรวจในช่วงนี้หรือไม่ และสำหรับปัจจัยเสี่ยงใด'},
+  /* ---- Physicians ---- */
+  q_occmed:{t:'แพทย์อาชีวเวชศาสตร์',en:'Occupational medicine physician',p:['แพทย์เฉพาะทางสาขาเวชศาสตร์ป้องกัน แขนงอาชีวเวชศาสตร์','ออกแบบโปรแกรม แปลผล ประเมินความเกี่ยวข้องกับงาน และ Return to Work'],v:'ตรวจสอบคุณสมบัติแพทย์ผู้ตรวจตามกฎกระทรวงฯ พ.ศ. 2563'},
+  q_trained:{t:'แพทย์ที่ผ่านการอบรมด้านอาชีวเวชศาสตร์',en:'Physician with recognized OM training',p:['ผ่านหลักสูตรที่กฎหมายหรือหน่วยงานที่เกี่ยวข้องกำหนด/รับรอง'],v:'ระบุชื่อหลักสูตร หน่วยงานรับรอง และขอบเขตที่กฎหมายกำหนด'},
+  q_equip:{t:'เครื่องมือตรวจตามความเสี่ยง',en:'Surveillance equipment',p:['เช่น ห้องและเครื่องตรวจการได้ยิน เครื่องตรวจสมรรถภาพปอด ภาพรังสีทรวงอก','ต้องได้มาตรฐานทั้งเครื่องมือ สถานที่ และผู้ตรวจ']},
+  /* ---- Facility ---- */
+  f_employer:{t:'นายจ้าง/สถานประกอบการ',en:'Employer',p:['จัดให้มีการตรวจสุขภาพตามปัจจัยเสี่ยง','ส่งข้อมูลปัจจัยเสี่ยงและการสัมผัสให้หน่วยบริการ','เก็บรักษาเอกสารและผลการตรวจ'],v:'ตรวจสอบหน้าที่ของนายจ้างและระยะเวลาเก็บเอกสารจากตัวบท'},
+  f_service:{t:'หน่วยบริการอาชีวเวชกรรม',en:'Registered Occupational Health Service',p:['มีบุคลากรที่มีคุณสมบัติและเครื่องมือที่เหมาะสม','มีระบบคุณภาพ เอกสาร และการรายงาน'],v:'ตรวจสอบมาตรฐานและการขึ้นทะเบียนตามกฎกระทรวงฉบับปัจจุบัน'},
+  f_doctor:{t:'แพทย์ผู้ตรวจ',en:'Qualified physician',p:['คุณสมบัติตรงตามที่กฎหมายกำหนด','แปลผลโดยเชื่อมโยงกับการสัมผัส']},
+  f_worker:{t:'พนักงาน',en:'Worker',p:['ได้รับผลตรวจและคำแนะนำที่เข้าใจได้','ข้อมูลสุขภาพเป็นข้อมูลส่วนบุคคลที่ต้องคุ้มครอง']},
+  f_warn:{t:'การไม่ปฏิบัติตามกฎหมาย',en:'Non-compliance',p:['อาจมีผลทางกฎหมายต่อผู้เกี่ยวข้อง'],v:'ตรวจสอบบทกำหนดโทษจากกฎหมายฉบับปัจจุบันก่อนเผยแพร่'},
+  /* ---- Body ---- */
+  b_ear:{t:'หู',en:'Noise-induced hearing loss',flow:['เสียงดัง','เสียงระดับสูงต่อเนื่องเป็นเวลาหลายปี','ประสาทหูเสื่อมจากเสียงดัง (NIHL)','Audiometry: ตรวจ Baseline และตรวจเป็นระยะเพื่อเทียบการเปลี่ยนแปลง'],c:true},
+  b_lung:{t:'ปอด',en:'Silicosis / asbestos-related disease',flow:['ฝุ่นซิลิกา / แร่ใยหิน','หายใจฝุ่นขนาดเล็กเข้าปอดจนสะสมระยะยาว','ซิลิโคสิส และโรคจากแร่ใยหิน (เช่น Asbestosis หรือความผิดปกติของเยื่อหุ้มปอด)','ภาพรังสีทรวงอก ร่วมกับสมรรถภาพปอด (Spirometry)'],c:true},
+  b_nerve:{t:'ระบบประสาท',en:'Solvents / neurotoxicants',flow:['ตัวทำละลาย / สารพิษต่อระบบประสาท','หายใจไอระเหย หรือสัมผัสทางผิวหนัง','ผลต่อระบบประสาทส่วนกลางหรือปลายประสาท (ขึ้นกับชนิดสาร)','ซักประวัติ ตรวจร่างกาย และ Biological monitoring ตามชนิดสาร'],c:true},
+  b_blood:{t:'เลือด',en:'Lead exposure',flow:['ตะกั่ว','หายใจฝุ่น/ฟูมตะกั่ว หรือกลืนเข้าไปจากมือที่ปนเปื้อน','พิษตะกั่ว: โลหิตจาง ผลต่อระบบประสาทและไต','ระดับตะกั่วในเลือด (Blood lead level) และตรวจอื่นตามดุลยพินิจแพทย์'],c:true},
+  b_msk:{t:'กล้ามเนื้อและกระดูก',en:'Ergonomic hazards',flow:['การยศาสตร์','ยกของหนัก ท่าทางไม่เหมาะสม งานซ้ำซาก','ปวดหลังส่วนล่าง • Carpal tunnel syndrome • เอ็นอักเสบ','แบบสอบถามอาการทางระบบกล้ามเนื้อและกระดูก และการประเมินท่าทางการทำงาน'],c:true},
+  /* ---- Decision tree ---- */
+  d_root:{t:'ผลตรวจสุขภาพผิดปกติ',en:'Abnormal result',p:['เป็นสัญญาณให้หาสาเหตุ ยังไม่ใช่การวินิจฉัย','อาจต้องตรวจซ้ำเพื่อยืนยันผลก่อน']},
+  d_med:{t:'ประเมินทางการแพทย์',en:'Medical evaluation',p:['ยืนยันผล ซักประวัติ และตรวจเพิ่มเติม','พิจารณาสาเหตุอื่นที่ไม่เกี่ยวกับงาน']},
+  d_exp:{t:'ประเมินการสัมผัส',en:'Exposure assessment',p:['ทบทวนประวัติการทำงาน ตำแหน่ง และระยะเวลา','ดูผลตรวจวัดสภาพแวดล้อมประกอบ']},
+  d_work:{t:'สำรวจสถานที่ทำงาน',en:'Workplace investigation',p:['จป. และแพทย์ลงพื้นที่จริง','ตรวจมาตรการควบคุมและการใช้ PPE']},
+  d_seg:{t:'ประเมินผู้สัมผัสกลุ่มเดียวกัน',en:'Similarly exposed workers',p:['ถ้าพบในคนหนึ่ง คนอื่นในกลุ่มเดียวกันก็อาจได้รับผลด้วย','วิเคราะห์ผลรายกลุ่ม (SEG)']},
+  d_control:{t:'ควบคุมความเสี่ยง',en:'Risk control',p:['แก้ที่แหล่งกำเนิดก่อน','ปรับงานหรือย้ายงานชั่วคราวตามคำแนะนำแพทย์']},
+  d_follow:{t:'ติดตามผล',en:'Follow-up',p:['ตรวจซ้ำตามระยะ','ประเมินว่ามาตรการควบคุมได้ผล']},
+  d_nonocc:{t:'ไม่สัมพันธ์กับงาน',en:'Non-occupational',p:['ส่งต่อรักษาตามระบบปกติ','ยังคงเฝ้าระวังตามปัจจัยเสี่ยงต่อไป']},
+  /* ---- Reporting ---- */
+  p_result:{t:'ผลการตรวจสุขภาพ',en:'Health examination result',p:['ข้อมูลรายบุคคลจากการตรวจ','เอกสารต้นฉบับระบุ: ผลปกติ แจ้งภายใน 7 วัน / ผลผิดปกติ แจ้งภายใน 3 วัน'],v:'ตรวจสอบผู้มีหน้าที่แจ้ง ผู้รับแจ้ง และมาตราอ้างอิงจากกฎหมายที่เกี่ยวข้อง'},
+  p_suspect:{t:'สงสัยโรคจากการทำงาน',en:'Suspected occupational disease',p:['มีความผิดปกติร่วมกับการสัมผัสที่เกี่ยวข้อง','ต้องประเมินเพิ่มเติม ยังไม่ใช่การวินิจฉัย']},
+  p_confirm:{t:'การวินิจฉัยยืนยัน',en:'Confirmed diagnosis',p:['แพทย์วินิจฉัยจากข้อมูลทางคลินิก การสัมผัส ระยะเวลา และการแยกสาเหตุอื่น']},
+  p_report:{t:'การเฝ้าระวัง/รายงานโรคจากการประกอบอาชีพ',en:'Disease surveillance & reporting',p:['เกี่ยวข้องกับ พ.ร.บ.ควบคุมโรคจากการประกอบอาชีพฯ พ.ศ. 2562','อ้างอิงประกาศ สธ. เรื่อง ชื่อหรืออาการสำคัญของโรคจากการประกอบอาชีพ'],v:'ตรวจสอบรายชื่อโรค ผู้มีหน้าที่รายงาน ช่องทาง และกรอบเวลา'},
+  p_comp:{t:'กระบวนการเงินทดแทน',en:"Workers' compensation",p:['เป็นกระบวนการด้านสิทธิประโยชน์ แยกจากการรายงานโรค','มีเกณฑ์และหน่วยงานพิจารณาของตนเอง'],v:'ตรวจสอบกฎหมายเงินทดแทนและขั้นตอนปัจจุบัน'},
+  /* ---- RTW ---- */
+  w_ill:{t:'เจ็บป่วย/บาดเจ็บ',en:'Illness / Injury',p:['บันทึกเหตุการณ์และพิจารณาความเกี่ยวข้องกับงาน']},
+  w_treat:{t:'การรักษา',en:'Treatment',p:['แพทย์ผู้รักษาดูแลตามมาตรฐาน']},
+  w_recover:{t:'การฟื้นตัว',en:'Recovery',p:['ระยะเวลาขึ้นกับโรคและลักษณะงาน','สื่อสารกับพนักงานอย่างต่อเนื่อง']},
+  w_ffw:{t:'ประเมินความพร้อมในการทำงาน',en:'Fitness for Work Assessment',p:['เทียบความสามารถปัจจุบันกับความต้องการของงาน (Job demands)','ต้องได้รายละเอียดงานจริงจาก จป. และหัวหน้างาน']},
+  w_adjust:{t:'ปรับสภาพงาน',en:'Workplace adjustment',p:['เช่น ลดชั่วโมงทำงาน ให้งานเบา ปรับเครื่องมือ หรือย้ายงานชั่วคราว']},
+  w_safe:{t:'กลับเข้าทำงานอย่างปลอดภัย',en:'Safe Return to Work',p:['ติดตามผลหลังกลับเข้าทำงาน','ทบทวนข้อจำกัดเป็นระยะ']},
+  o_fit:{t:'Fit for Work',en:'ทำงานได้',p:['ทำงานเดิมได้โดยไม่มีข้อจำกัด']},
+  o_restrict:{t:'Fit with Restrictions',en:'ทำงานได้โดยมีข้อจำกัด',p:['ทำงานได้ภายใต้ข้อจำกัดที่ระบุชัด เช่น จำกัดน้ำหนักที่ยกในช่วงเวลาหนึ่ง','กำหนดวันทบทวนข้อจำกัด']},
+  o_temp:{t:'Temporary Unfit',en:'ยังไม่พร้อมชั่วคราว',p:['ยังไม่พร้อมทำงาน และนัดประเมินซ้ำ']},
+  o_further:{t:'Further Evaluation Required',en:'ต้องประเมินเพิ่มเติม',p:['ต้องการข้อมูลเพิ่ม เช่น ตรวจพิเศษ หรือประเมินงานจริง']},
+  tm:{t:'ทีม Return to Work',en:'Collaboration',p:['แพทย์: ประเมินความพร้อม','จป.: ข้อมูลงานและความเสี่ยง','HR: นโยบายและการจัดงาน','หัวหน้างาน: ปรับหน้างานจริง','พนักงาน: ร่วมวางแผนการกลับเข้าทำงาน']},
+  /* ---- Network ---- */
+  n_jp:{t:'จป.',en:'Safety Officer',p:['เป็นตัวเชื่อมระหว่างข้อมูลสุขภาพกับสภาพการทำงานจริง']},
+  n_worker:{t:'พนักงาน',en:'Worker',p:['แจ้งอาการหรือข้อกังวล','รับข้อมูลความเสี่ยงและวิธีป้องกัน']},
+  n_doctor:{t:'แพทย์',en:'Physician',p:['ต้องได้ข้อมูลการสัมผัสจาก จป.','ส่งกลับคำแนะนำด้านการป้องกันและข้อจำกัดในการทำงาน']},
+  n_hr:{t:'HR',en:'Human Resources',p:['จัดระบบตรวจสุขภาพ นัดหมาย และข้อมูลบุคคล','ประสานงานกับแพทย์ และสนับสนุน Return to Work']},
+  n_employer:{t:'นายจ้าง/ผู้บริหาร',en:'Employer',p:['กำหนดนโยบายและจัดสรรทรัพยากร','มีความรับผิดชอบตามกฎหมาย']},
+  n_workplace:{t:'สถานที่ทำงาน',en:'Workplace',p:['ผลตรวจวัดสภาพแวดล้อมการทำงาน','มาตรการควบคุมที่ใช้อยู่']},
+  n_ohs:{t:'หน่วยบริการอาชีวเวชกรรม',en:'Occupational Health Service',p:['ตรวจตามมาตรฐาน','ส่งผลรายบุคคลและรายงานภาพรวม']},
+  /* ---- Summary ---- */
+  s1:{t:'รู้ความเสี่ยง',en:'Know the risk',p:['ระบุสิ่งคุกคาม ประเมินการสัมผัส และจัดกลุ่ม SEG']},
+  s2:{t:'ตรวจให้ตรงความเสี่ยง',en:'Risk-based surveillance',p:['ตรวจตามปัจจัยเสี่ยง โดยแพทย์และหน่วยบริการที่เหมาะสม']},
+  s3:{t:'พบความผิดปกติแล้วจัดการ',en:'Detect & act',p:['ประเมิน สอบสวน ควบคุม และติดตามผล']},
+  s4:{t:'กลับเข้าทำงานอย่างปลอดภัย',en:'Safe return to work',p:['ประเมินความพร้อม ปรับงาน และติดตามผล']},
+  /* ---- PDF Content Extensions ---- */
+  imp_prod:{t:'พนักงานสุขภาพดี = ผลผลิตดี',en:'Healthy Workers, Better Productivity',p:['สุขภาพแรงงานเป็นหัวใจสำคัญขององค์กรที่ยั่งยืน','ส่งผลโดยตรงต่อประสิทธิภาพและคุณภาพการทำงาน']},
+  imp_abs:{t:'ลดการลาป่วยและอุบัติเหตุ',en:'Reduce Sick Leave & Accidents',p:['การเฝ้าระวังและป้องกันช่วยลดอัตราการลาป่วย','ลดความเสี่ยงการเกิดอุบัติเหตุจากการทำงาน']},
+  imp_morale:{t:'เพิ่มขวัญกำลังใจและภาพลักษณ์องค์กร',en:'Morale & Corporate Image',p:['สร้างสังคมการทำงานที่มีคุณภาพและยั่งยืน','เสริมสร้างความเชื่อมั่นและภาพลักษณ์ที่ดีขององค์กร']},
+  h_chem_law:{t:'สารเคมีอันตรายตามที่กฎหมายกำหนด',en:'Regulated Hazardous Chemicals',p:['เช่น ตะกั่ว ตัวทำละลายอินทรีย์ สารกำจัดศัตรูพืช','ต้องตรวจสุขภาพและตรวจวัดสิ่งแวดล้อมตามกฎหมาย']},
+  h_env_other:{t:'สภาพแวดล้อมอื่นๆ ที่อาจเป็นอันตราย',en:'Other Hazardous Environments',p:['เช่น ภาวะอับอากาศ ความดันบรรยากาศ แสงสว่างไม่เหมาะสม ความร้อน-เย็น']},
+  rep_normal:{t:'ตรวจสุขภาพปกติ — แจ้งภายใน 7 วัน',en:'Normal Result (Within 7 Days)',p:['แจ้งผลตรวจสุขภาพให้ลูกจ้างทราบภายใน 7 วัน','เก็บบันทึกผลการตรวจอย่างเป็นระบบ']},
+  rep_abnormal:{t:'ผลตรวจสุขภาพผิดปกติ — แจ้งภายใน 3 วัน',en:'Abnormal Result (Within 3 Days)',p:['แจ้งผลตรวจให้ลูกจ้างทราบภายใน 3 วัน','รีบประเมินทางการแพทย์ สอบสวนสภาพการทำงาน และดำเนินการป้องกัน']},
+  q_nurse:{t:'พยาบาลอาชีวอนามัย',en:'Occupational Health Nurse',p:['ร่วมสนับสนุนการตรวจสุขภาพ การให้คำปรึกษา และการติดตามผลในสถานประกอบการ']},
+  cs_main:{t:'โรคจากภาวะอับอากาศ',en:'Confined Space Illness',p:['เป็น 1 ใน 5 โรคจากการประกอบอาชีพตามประกาศกระทรวงสาธารณสุข','เกิดจากการขาดออกซิเจนหรือสูดดมก๊าซพิษในพื้นที่อับอากาศ']},
+  occ_asbestos:{t:'โรคจากแอสเบสตอส (ใยหิน)',en:'Asbestos-related Diseases',p:['โรคปอดจากแร่ใยหิน (Asbestosis) และโรคมะเร็งที่เกิดจากแอสเบสตอส','มีระยะแฝงยาวนาน ต้องเฝ้าระวังต่อเนื่อง']},
+  occ_pesticide:{t:'โรคหรืออาการสำคัญของพิษจากสารกำจัดศัตรูพืช',en:'Pesticide Poisoning',p:['อาจเกิดพิษเฉียบพลันหรือเรื้อรังจากการสูดดม สัมผัสผิวหนัง หรือปนเปื้อน']},
+  env_pm25:{t:'โรคจากฝุ่นละอองไม่เกิน 2.5 ไมครอน (PM2.5)',en:'PM2.5 Environmental Disease',p:['จัดอยู่ในกลุ่มโรคจากสิ่งแวดล้อมตามประกาศกระทรวงสาธารณสุข','ส่งผลต่อระบบทางเดินหายใจและระบบหัวใจและหลอดเลือด']},
+  cs_places:{t:'พื้นที่เสี่ยงภาวะอับอากาศ',en:'Confined Space Locations',p:['ห้องเก็บปลาในเรือ • บ่อ / หลุม / บ่อบาดาล • ไซโล • อุโมงค์ / ถ้ำ • โรงเพาะเห็ด','ลักษณะ: ทางเข้าออกจำกัด ไม่ได้ออกแบบให้ทำงานต่อเนื่อง ระบายอากาศไม่เพียงพอ']},
+  cs_gas:{t:'ปัจจัยเสี่ยงในภาวะอับอากาศ',en:'Oxygen Deficiency & Toxic Gases',p:['บรรยากาศในที่ทำงานมีออกซิเจนต่ำกว่าร้อยละ 19.5 O₂','ก๊าซพิษและก๊าซอันตราย: คาร์บอนมอนอกไซด์ (CO), ก๊าซไข่เน่า (H₂S), มีเทน (CH₄), คาร์บอนไดออกไซด์ (CO₂)','การทำงานที่เกิดประกายไฟหรือใช้สารเคมีอันตราย']},
+  cs_behavior:{t:'พฤติกรรมเสี่ยงในที่อับอากาศ',en:'Risky Behaviors',p:['ไม่สวมใส่อุปกรณ์คุ้มครองความปลอดภัยส่วนบุคคล (PPE) และอุปกรณ์ช่วยหายใจ','ปฏิบัติงานขณะร่างกายไม่พร้อม']},
+  cs_symp:{t:'อาการเบื้องต้นและอาการแสดง',en:'Signs & Symptoms',p:['อาการเบื้องต้น: ปวดหัว วิงเวียนหน้ามืด คลื่นไส้ อาเจียน เจ็บหน้าอก หายใจไม่สะดวก เหนื่อยเพลีย อ่อนแรง','อาการรุนแรง: ชักเกร็ง หมดสติ และอาจเสียชีวิตได้']},
+  cs_prev:{t:'การป้องกันอันตรายจากภาวะอับอากาศ',en:'Confined Space Prevention',p:['จัดทำป้ายเตือน/สัญลักษณ์ที่ชัดเจนบริเวณทางเข้า','ตรวจวัด O₂ ก๊าซพิษ และก๊าซที่ลุกติดไฟก่อนเข้าและระหว่างทำงาน','เตรียมพร้อมอุปกรณ์ป้องกันอันตรายและอุปกรณ์ช่วยหายใจ','ได้รับการอบรมความรู้ความปลอดภัย และมีแผน/ช่องทางเตรียมรับเหตุฉุกเฉิน (โทร 1669)']},
+  top7:{t:'7 โรคร้ายวัยทำงานที่พบมากที่สุดในไทย',en:'Top 7 Occupational Diseases in Thailand',p:['อัตราป่วยต่อประชากร 100,000 คน:','1. โรคกระดูกและกล้ามเนื้อ (167)','2. โรคการได้ยินเสื่อมจากเสียงดัง (71)','3. โรคจากพิษสารเคมีกำจัดศัตรูพืช (17)','4. โรคซิลิโคสิส (0.3) • 5. โรคแอสเบสโตสิส (0.3)','6. โรคพิษสารทำละลายอินทรีย์ (0.1) • 7. โรคพิษโลหะหนัก (0.1)']},
+  use_trend:{t:'วิเคราะห์แนวโน้มสุขภาพประจำปี',en:'Annual Health Trend Analysis',p:['นำผลตรวจสุขภาพรายกลุ่มมาวิเคราะห์แนวโน้ม','ระบุแผนกหรือกลุ่มงานที่มีความเสี่ยงเพิ่มขึ้น']},
+  use_meet:{t:'ประชุมร่วม HR / Safety / แพทย์',en:'Joint Cross-functional Review',p:['เชื่อมโยงข้อมูลทางการแพทย์กับสภาพหน้างานจริง','ร่วมกันวางแผนป้องกันที่ตรงจุด']},
+  use_esg:{t:'ใช้เป็นข้อมูลในรายงาน CSR / ESG',en:'CSR / ESG Reporting',p:['สะท้อนความใส่ใจด้านความปลอดภัยและคุณภาพชีวิตแรงงาน','สร้างความโปร่งใสและความยั่งยืนให้องค์กร']},
+  case_food:{t:'กรณีศึกษา: โรงงานอาหาร',en:'Food Factory Case',p:['ปัญหา: พบผลตรวจการได้ยินผิดปกติในสายการผลิต','การแก้ไข: ปรับปรุงเครื่องจักรและลดเสียงดังลง 10 dB']},
+  case_chem:{t:'กรณีศึกษา: โรงงานเคมี',en:'Chemical Plant Case',p:['ปัญหา: พนักงานมีอาการระคายเคืองและได้รับกลิ่นสารเคมี','การแก้ไข: ลดการสัมผัสที่แหล่งกำเนิด + เสริมการใช้ PPE ที่เหมาะสม']},
+  case_serv:{t:'กรณีศึกษา: บริษัทบริการ',en:'Service Company Case',p:['แนวทาง: จัดกิจกรรม Health Day และส่งเสริมสุขภาพต่อเนื่อง','ผลลัพธ์: ลดภาวะอ้วนในพนักงานลงได้ 15%']},
+  well_smoke:{t:'โครงการเลิกบุหรี่',en:'Smoking Cessation Program',p:['สนับสนุนพนักงานลด ละ เลิกบุหรี่ ลดความเสี่ยงโรคปอดและหัวใจ']},
+  well_ex:{t:'ส่งเสริมการออกกำลังกาย',en:'Physical Activity Promotion',p:['จัดพื้นที่เดิน กิจกรรมออกกำลังกาย และส่งเสริมการขยับร่างกายระหว่างวัน']},
+  well_corner:{t:'มุมสุขภาพในโรงงาน',en:'Workplace Health Corner',p:['จัดมุมให้ความรู้สุขภาพ โภชนาการที่ดี และเวลาพักดื่มน้ำที่เหมาะสม']},
+  well_mental:{t:'การให้คำปรึกษาด้านสุขภาพจิต',en:'Mental Health Counseling',p:['ช่องทางปรึกษาปัญหาความเครียดจากการทำงานและส่งเสริมสุขภาวะทางใจ']},
+  sum_1:{t:'สุขภาพดี → ผลงานดี',en:'Healthy Workers, Great Output',p:['พนักงานที่มีสุขภาพแข็งแรงทำงานได้อย่างมีประสิทธิภาพและปลอดภัย']},
+  sum_2:{t:'ป้องกันก่อนรักษา',en:'Prevention First',p:['ใช้การประเมินความเสี่ยงและการเฝ้าระวังสุขภาพเพื่อป้องกันก่อนเกิดโรค']},
+  sum_3:{t:'คนสุขภาพดี = องค์กรยั่งยืน',en:'Sustainable Organization',p:['การลงทุนด้านสุขภาพคือการลงทุนที่ให้ผลตอบแทนดีที่สุดสำหรับองค์กร']},
+  /* ---- Standards (Uploaded Infographics, Ministerial Regulation 2567) ---- */
+  std_surv:{t:'1. ด้านการเฝ้าระวัง',en:'Health Surveillance Standard',p:['ให้บริการตรวจสุขภาพ: การตรวจสุขภาพตามปัจจัยเสี่ยง, การตรวจสุขภาพให้เหมาะกับงาน, การตรวจสุขภาพก่อนกลับเข้าทำงาน','เก็บสิ่งส่งตรวจทางชีวภาพ: ควบคุมคุณภาพก่อนการวิเคราะห์ตัวอย่างทางห้องปฏิบัติการ และควบคุมคุณภาพห้องปฏิบัติการ']},
+  std_staff:{t:'2. ด้านบุคลากร',en:'Personnel Standard',p:['ผู้ให้บริการอาชีวเวชกรรม: แพทย์อาชีวเวชศาสตร์, แพทย์สาขาอื่น (อบรมพื้นฐานอาชีวเวชศาสตร์ 2 เดือน), พยาบาลอาชีวอนามัย (เฉพาะทาง 4 เดือนขึ้นไป/ป.โท), พยาบาลวิชาชีพ (อบรมฯ ไม่น้อยกว่า 60 ชม.)','บุคลากรผู้สนับสนุนให้บริการฯ: มีใบอนุญาตผู้ประกอบวิชาชีพฯ / ผ่านการอบรมหลักสูตรฯ จากกรมควบคุมโรค']},
+  std_equip:{t:'3. ด้านเครื่องมือสำหรับการให้บริการอาชีวเวชกรรม',en:'Equipment Standard',p:['เครื่องตรวจสมรรถภาพการได้ยิน (Audiometer)','เครื่องตรวจสมรรถภาพปอด (Spirometer)','เครื่องตรวจสมรรถภาพการมองเห็น (Vision Tester)']},
+  svc_inhouse:{t:'หน่วยบริการภายในสถานประกอบกิจการ',en:'In-house Occupational Health Service',p:['ลูกจ้าง 200–999 คน: แพทย์อาชีวเวชศาสตร์/สาขาอื่น ≥ 1 คน (ปฏิบัติงานสัปดาห์ละ 2 ครั้ง รวม ≥ 6 ชม./สัปดาห์) • พยาบาลอาชีวอนามัย/พยาบาลวิชาชีพ ≥ 1 คน','ลูกจ้างตั้งแต่ 1,000 คน: แพทย์ ≥ 1 คน (สัปดาห์ละ 3 ครั้ง รวม ≥ 12 ชม./สัปดาห์) • พยาบาลอาชีวอนามัย ≥ 1 คน และพยาบาลวิชาชีพ ≥ 1 คน','บุคลากรสนับสนุน: อาจจัดให้มีเพื่อเพิ่มประสิทธิภาพ']},
+  svc_private:{t:'สภากาชาด / เอกชน / องค์กรอาชีวเวชกรรม',en:'Private / Red Cross / OH Organizations',p:['แพทย์อาชีวเวชศาสตร์/สาขาอื่น ≥ 1 คน','พยาบาลอาชีวอนามัย ≥ 2 คน','กรณีมีหน่วยบริการเคลื่อนที่: เพิ่มแพทย์ ≥ 1 คน และเพิ่มพยาบาลอาชีวอนามัย ≥ 1 คน','บุคลากรสนับสนุน: อาจจัดให้มีเพื่อเพิ่มประสิทธิภาพ']},
+  svc_public:{t:'สถานบริการสาธารณสุขของรัฐ',en:'Public Health Service Facilities',p:['หน่วยบริการปฐมภูมิ: แพทย์ (อาชีวเวชศาสตร์/เวชศาสตร์ครอบครัว/สาขาอื่น) ≥ 1 คน • พยาบาล (อาชีวอนามัย/วิชาชีพ) ≥ 1 คน','ไม่เป็นหน่วยบริการปฐมภูมิ: แพทย์ ≥ 1 คน • พยาบาลอาชีวอนามัย และพยาบาลวิชาชีพ อย่างละ 1 คน','กรณีมีหน่วยบริการเคลื่อนที่ (ไม่เป็นปฐมภูมิ): เพิ่มแพทย์ ≥ 1 คน และพยาบาลอาชีวอนามัย ≥ 1 คน']},
+  /* ---- Slide 16: Follow-up System ---- */
+  fu_normal:{t:'กลุ่มปกติ (Normal)',en:'Normal Health Result',p:['ตรวจสุขภาพตามรอบที่กำหนด','ป้องกันและควบคุมความเสี่ยงในงานอย่างต่อเนื่อง']},
+  fu_risk:{t:'กลุ่มเริ่มเสี่ยง (At Risk)',en:'Early / Borderline Change',p:['ผลตรวจยังอยู่ในเกณฑ์ปกติ แต่เริ่มมีแนวโน้มเปลี่ยนแปลง','ต้องติดตามแนวโน้มเทียบกับผลย้อนหลัง และปรึกษาแพทย์อาชีวเวชศาสตร์เมื่อจำเป็น']},
+  fu_abn:{t:'กลุ่มผิดปกติ (Abnormal)',en:'Abnormal Health Result',p:['ตรวจยืนยันผลและประเมินเพิ่มเติม','ให้แพทย์เฉพาะทางอาชีวเวชศาสตร์ร่วมดูแลตามข้อบ่งชี้ และเชื่อมโยงสู่การปรับสภาพงาน']},
+  fu_doc:{t:'แพทย์ผู้ตรวจ',en:'Examining Physician',p:['คัดกรองผลตรวจสุขภาพอย่างเป็นระบบ','ติดตามผลและส่งต่อผู้ป่วยหรือเคสสงสัยโรคเมื่อจำเป็น']},
+  fu_occmed:{t:'แพทย์เฉพาะทางอาชีวเวชศาสตร์',en:'Occupational Medicine Specialist',p:['ดูแลเคสซับซ้อนและประเมินความเกี่ยวข้องกับงาน','วางแผนเฝ้าระวังสุขภาพร่วมกับสถานประกอบการและแพทย์ผู้ตรวจ']},
+  fu_jp:{t:'จป. และสถานประกอบการ',en:'Safety Officer & Employer',p:['นำผลเฝ้าระวังสุขภาพมาปรับปรุงสภาพแวดล้อมและความปลอดภัยในการทำงาน','สนับสนุนระบบติดตามต่อเนื่องและไม่ให้ข้อมูลขาดช่วง']},
+  fu_record:{t:'สิ่งที่ควรพัฒนา: ความต่อเนื่องและเอกสาร',en:'System Improvement Proposal',p:['ไม่ควรเปลี่ยนแพทย์ทุกปีโดยขาดการส่งต่อข้อมูล ต้องมีผู้รับผิดชอบต่อเนื่องและเทียบผลย้อนหลังได้','ควรบันทึกในเอกสารตรวจสุขภาพฯ ของกระทรวงแรงงานให้ชัด: ชื่อแพทย์ • ผลตรวจตามปัจจัยเสี่ยง • ผลย้อนหลัง • แผนติดตามหรือส่งต่อ','หมายเหตุ: รายละเอียดเพิ่มเติมนี้เป็นข้อเสนอพัฒนาระบบ ไม่ใช่ข้อบังคับใหม่ทั้งหมดตามกฎหมายปัจจุบัน']}
+};
+
+/* =========================================================
+   C. SECTION DEFINITIONS (camera, builder, notes, timing)
+   ========================================================= */
+const DEFS = [
+  {id:'s1', title:'การดูแล สร้างเสริม สุขภาพพนักงาน', build:buildHero, cam:[10,7,11.5], target:[0,1,0], spin:.05, time:1,
+   notes:'แนะนำตัว (นพ. เฉลิมรัฐ มีอยู่เต็ม) และภาพรวมการดูแลสร้างเสริมสุขภาพพนักงานตามแนวทางอาชีวเวชศาสตร์ ชวนผู้ฟังคลิกวัตถุในฉาก 3 มิติ'},
+  {id:'s2', title:'ความสำคัญของสุขภาพแรงงาน', build:buildCycle, cam:[0,7.5,10], target:[0,.8,0], spin:.05, time:2,
+   notes:'เน้นย้ำว่าสุขภาพแรงงานคือหัวใจขององค์กรที่ยั่งยืน พนักงานสุขภาพดี = ผลผลิตดี ลดการลาป่วยและอุบัติเหตุ เพิ่มขวัญกำลังใจ'},
+  {id:'s3', title:'กฎหมายหลักด้านอาชีวอนามัย', build:buildLaws, cam:[0,3.2,10.8], target:[0,2.7,0], spin:0, time:2.5,
+   notes:'สรุปกฎหมายหลัก 3 ฉบับ พร้อมลิงก์ตัวบทกฎหมาย และสาระสำคัญ 4 ข้อของการตรวจสุขภาพ'},
+  {id:'s4', title:'การตรวจสุขภาพตามปัจจัยเสี่ยง', build:buildHazards, cam:[0,7.5,10.5], target:[0,.9,.2], spin:0, time:2,
+   notes:'ชี้ให้เห็นกลุ่มปัจจัยเสี่ยง 5 กลุ่ม และรูปแบบการตรวจสุขภาพ 6 ช่วงตลอดชีวิตการทำงาน'},
+  {id:'s5', title:'ขั้นตอนการตรวจสุขภาพ', build:buildTimeline, cam:[0,6.5,14.5], target:[0,1.3,0], spin:0, time:2,
+   notes:'อธิบายขั้นตอน 3 ช่วงหลัก: ก่อนเข้าทำงาน (Baseline), เมื่อเปลี่ยนงาน (ปัจจัยเสี่ยงใหม่), และประจำปี (เฝ้าระวังโรค)'},
+  {id:'s6', title:'การรายงานผลตรวจสุขภาพ', build:buildReporting, cam:[0,6.5,10.8], target:[0,.6,-1], spin:0, time:1.5,
+   notes:'ย้ำกรอบเวลาการแจ้งผล: ผลตรวจปกติ แจ้งภายใน 7 วัน / ผลตรวจผิดปกติ แจ้งภายใน 3 วัน พร้อมเก็บบันทึก'},
+  {id:'s7', title:'สาระสำคัญ: หน่วยบริการอาชีวเวชกรรม', build:buildPhysician, cam:[0,4.2,9.8], target:[0,1.4,-.5], spin:0, time:2,
+   notes:'กฎกระทรวงมาตรฐานหน่วยบริการอาชีวเวชกรรม พร้อมลิงก์เช็ครายชื่อแพทย์แพทยสภาและไฟล์กฎกระทรวงฯ'},
+  {id:'s8', title:'สรุปมาตรฐานหน่วยบริการฯ (พ.ศ. 2567)', build:buildFacility, cam:[0,6.5,13.5], target:[0,1.1,.3], spin:0, time:2.5,
+   notes:'สรุปมาตรฐาน 3 ด้าน (การเฝ้าระวัง บุคลากร เครื่องมือ) และเกณฑ์จำนวนแพทย์-พยาบาลตามประเภทหน่วยบริการ (ในสถานประกอบกิจการ เอกชน/สภากาชาด รัฐ)'},
+  {id:'s9', title:'สาระสำคัญ: โรคจากการประกอบอาชีพ', build:buildHazards, cam:[0,7.5,10.5], target:[0,.9,.2], spin:0, time:2,
+   notes:'ประกาศกระทรวงสาธารณสุข: 5 โรคจากการประกอบอาชีพ (ตะกั่ว, ซิลิกา, ภาวะอับอากาศ, แอสเบสตอส, สารกำจัดศัตรูพืช) และกลุ่มโรคจากสิ่งแวดล้อม (ตะกั่ว, PM2.5)'},
+  {id:'s10', title:'อันตรายจากภาวะอับอากาศ', build:buildConfinedSpace, cam:[8.5,6.8,9.5], target:[0,1.1,0], spin:.04, time:2.5,
+   notes:'เจาะลึกภาวะอับอากาศ: พื้นที่เสี่ยง, ออกซิเจนต่ำ <19.5%, ก๊าซพิษ (CO, H2S, CH4), อาการ, พฤติกรรมเสี่ยง และมาตรการป้องกัน + โทร 1669'},
+  {id:'s11', title:'การวิเคราะห์ความเสี่ยง', build:buildRisk, cam:[10,11,11], target:[0,0,0], spin:0, time:2,
+   notes:'การประเมินความเสี่ยง (Risk Assessment): รู้ก่อน ป้องกันได้ วิเคราะห์สิ่งคุกคาม 4 ด้าน แยกกลุ่มเสี่ยง (SEG) และวางแผนตรวจเฉพาะกลุ่ม'},
+  {id:'s12', title:'ตัวอย่างโรคจากการทำงาน', build:buildBody, cam:[0,2.3,7.6], target:[0,1.95,0], spin:0, time:2.5,
+   notes:'เชื่อมโยงประเภทงาน-โรคที่เสี่ยง-การตรวจที่เหมาะสม และสถิติ 7 โรคร้ายวัยทำงานที่พบมากที่สุดในไทย'},
+  {id:'s13', title:'การใช้ผลตรวจสุขภาพ', build:buildTree, cam:[0,4.2,12.8], target:[0,3.6,0], spin:0, time:2,
+   notes:'นำผลตรวจมาวิเคราะห์แนวโน้มรายปี ประชุมร่วม HR / Safety / แพทย์ ปรับสิ่งแวดล้อมการทำงาน และใช้ในรายงาน CSR / ESG'},
+  {id:'s14', title:'ตัวอย่างการนำไปใช้ในสถานประกอบการ', build:buildCases, cam:[0,6.2,12.5], target:[0,1.0,0], spin:0, time:2,
+   notes:'ยกตัวอย่างจริง 3 แห่ง: โรงงานอาหาร (-10 dB), โรงงานเคมี (ลดสัมผัส + PPE), บริษัทบริการ (Health Day ลดภาวะอ้วน 15%)'},
+  {id:'s15', title:'ตรวจสุขภาพแล้ว ต้องมีระบบดูแลต่อ', build:buildFollowUp, cam:[0,6.8,13.2], target:[0,1.1,0], spin:0, time:2.5,
+   notes:'ย้ำว่าตรวจสุขภาพแล้วไม่ใช่ตรวจเสร็จแล้วจบ: แบ่งผลเป็น 3 กลุ่ม (ปกติ, เริ่มเสี่ยง, ผิดปกติ) กำหนดผู้รับผิดชอบ (แพทย์ผู้ตรวจ, แพทย์อาชีวฯ, จป.) และเสนอให้บันทึกชื่อแพทย์ ผลตามปัจจัยเสี่ยง ผลย้อนหลัง และแผนติดตาม/ส่งต่อ'},
+  {id:'s16', title:'แนวทางสร้างองค์กรสุขภาพดี', build:buildWellness, cam:[0,6.5,12.5], target:[0,1.0,0], spin:.04, time:1.5,
+   notes:'4 แนวทางสร้างองค์กรสุขภาพดี: เลิกบุหรี่ ออกกำลังกาย มุมสุขภาพ และให้คำปรึกษาสุขภาพจิต เริ่มจากสิ่งเล็กๆ เช่น พื้นที่เดิน พักดื่มน้ำ'},
+  {id:'s17', title:'บทบาทของ HR และผู้บริหาร', build:buildNetwork, cam:[0,7.5,10.5], target:[0,1,0], spin:.05, time:1.5,
+   notes:'HR คือฟันเฟืองสำคัญของระบบสุขภาพแรงงาน: จัดระบบตรวจรายปี ประสานแพทย์อาชีวเวชศาสตร์ และสื่อสารให้พนักงานร่วมมือ'},
+  {id:'s18', title:'สรุป: การลงทุนด้านสุขภาพ', build:buildSummary, cam:[0,7,10], target:[0,1,0], spin:.05, time:1.5,
+   notes:'สรุป: การลงทุนด้านสุขภาพคือการลงทุนที่ให้ผลตอบแทนดีที่สุด สุขภาพดี→ผลงานดี ป้องกันก่อนรักษา คนสุขภาพดี = องค์กรยั่งยืน'}
+];
+
+/* =========================================================
+   D. GEOMETRY HELPERS
+   ========================================================= */
+const _mats = new Map();
+function M(color, opts = {}) {
+  const key = color + '|' + JSON.stringify(opts);
+  if (!_mats.has(key)) _mats.set(key, new THREE.MeshStandardMaterial({ color, roughness:.78, metalness:.04, ...opts }));
+  return _mats.get(key);
+}
+function mesh(geo, color, opts) {
+  const m = new THREE.Mesh(geo, color instanceof THREE.Material ? color : M(color, opts));
+  m.castShadow = true; m.receiveShadow = true; return m;
+}
+const box = (w,h,d,c,o) => mesh(new THREE.BoxGeometry(w,h,d), c, o);
+const cyl = (rt,rb,h,c,seg=24,o) => mesh(new THREE.CylinderGeometry(rt,rb,h,seg), c, o);
+const sph = (r,c,o) => mesh(new THREE.SphereGeometry(r,24,16), c, o);
+function at(o,x=0,y=0,z=0){ o.position.set(x,y,z); return o; }
+function add(p,...objs){ objs.forEach(o=>p.add(o)); return p; }
+function face(o,dx,dz){ o.rotation.y = Math.atan2(dx,dz); return o; }
+const V = (x,y,z) => new THREE.Vector3(x,y,z);
+function tubeMesh(curve, r, c, seg=60){ const m = mesh(new THREE.TubeGeometry(curve, seg, r, 8), c); m.castShadow=false; return m; }
+
+function canvasTex(cv){ const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+
+/** Thai word wrapping using Intl.Segmenter */
+function wrapLines(c2, text, maxW){
+  const parts = (Intl && Intl.Segmenter) ? [...new Intl.Segmenter('th',{granularity:'word'}).segment(text)].map(s=>s.segment) : [...text];
+  const lines=[]; let line='';
+  for (const w of parts){ const test=line+w; if (c2.measureText(test).width > maxW && line){ lines.push(line.trim()); line=w; } else line=test; }
+  if (line.trim()) lines.push(line.trim());
+  return lines;
+}
+
+/** Text label sprite (always readable, faces camera) */
+function makeLabel(text, o = {}) {
+  const { h=.4, fg='#0f2742', bg='rgba(255,255,255,.97)', border='#cbd5e1', weight=700, sub=null, subColor='#475569', accent=null } = o;
+  const fs=54, sfs=36, pad=22, lh=fs*1.38, slh=sfs*1.45, acc = accent ? 18 : 0;
+  const cv=document.createElement('canvas'), c2=cv.getContext('2d');
+  const F=`${weight} ${fs}px ${FONT}`, SF=`600 ${sfs}px ${FONT}`;
+  const lines=String(text).split('\n');
+  c2.font=F; let w=Math.max(...lines.map(l=>c2.measureText(l).width));
+  if (sub){ c2.font=SF; w=Math.max(w, c2.measureText(sub).width); }
+  const W=Math.ceil(w+pad*2+acc), H=Math.ceil(pad*2+lines.length*lh+(sub?slh:0));
+  cv.width=W; cv.height=H;
+  c2.fillStyle=bg; c2.strokeStyle=border; c2.lineWidth=3.5;
+  c2.beginPath(); c2.roundRect(1.5,1.5,W-3,H-3,16); c2.fill(); c2.stroke();
+  if (accent){ c2.fillStyle=accent; c2.beginPath(); c2.roundRect(10,12,7,H-24,4); c2.fill(); }
+  c2.textBaseline='middle'; c2.fillStyle=fg; c2.font=F;
+  lines.forEach((l,i)=>c2.fillText(l, pad+acc, pad+lh*(i+.5)));
+  if (sub){ c2.font=SF; c2.fillStyle=subColor; c2.fillText(sub, pad+acc, pad+lines.length*lh+slh/2); }
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({ map:canvasTex(cv), transparent:true, depthTest:false, depthWrite:false }));
+  const u=(h*1.48)/(pad*2+lh); sp.scale.set(W*u, H*u, 1); sp.renderOrder=999;
+  return sp;
+}
+const darkLabel = (t,o={}) => makeLabel(t,{fg:'#ffffff',bg:'rgba(15,39,66,.95)',border:'#0f2742',subColor:'#a9cfc9',...o});
+
+/** Legal document card texture */
+function makeDocTexture(n, title, tag){
+  const W=640, H=820, cv=document.createElement('canvas'); cv.width=W; cv.height=H; const c2=cv.getContext('2d');
+  c2.fillStyle='#ffffff'; c2.fillRect(0,0,W,H);
+  c2.fillStyle='#0f2742'; c2.fillRect(0,0,W,140); c2.fillStyle='#8cc5bc'; c2.fillRect(0,140,W,8);
+  c2.textBaseline='middle'; c2.fillStyle='#ffffff'; c2.font=`700 44px ${FONT}`; c2.fillText('ฉบับที่ '+n, 40, 72);
+  c2.font=`600 30px ${FONT}`; c2.textAlign='right'; c2.fillStyle='#b9d9d4'; c2.fillText(tag, W-40, 72); c2.textAlign='left';
+  c2.fillStyle='#0f2742'; c2.font=`700 46px ${FONT}`;
+  const lines=wrapLines(c2,title,W-80).slice(0,6); lines.forEach((l,i)=>c2.fillText(l,40,215+i*64));
+  const y0=215+lines.length*64+10; c2.fillStyle='#e2e8f0';
+  for (let i=0;i<4;i++) c2.fillRect(40,y0+i*34,(W-80)*(i===3?.55:1),12);
+  c2.fillStyle='#fdf5e6'; c2.fillRect(40,H-122,W-80,78);
+  c2.setLineDash([12,8]); c2.strokeStyle='#c98a1b'; c2.lineWidth=4; c2.strokeRect(40,H-122,W-80,78); c2.setLineDash([]);
+  c2.fillStyle='#7a4f0e'; c2.font=`600 30px ${FONT}`; c2.fillText('ตรวจสอบตัวบทฉบับปัจจุบันก่อนอ้างอิง',62,H-83);
+  return canvasTex(cv);
+}
+
+/** Shared textures: clickable beacon ring + soft particle dot */
+/** Shared textures: clickable beacon ring + soft particle dot */
+let _beaconMat, _dotTex;
+function makeBeacon(){
+  if (!_beaconMat){
+    const cv=document.createElement('canvas'); cv.width=cv.height=128; const c2=cv.getContext('2d');
+    c2.strokeStyle='#2a8c82'; c2.lineWidth=10; c2.beginPath(); c2.arc(64,64,48,0,TAU); c2.stroke();
+    c2.fillStyle='#2a8c82'; c2.beginPath(); c2.arc(64,64,15,0,TAU); c2.fill();
+    _beaconMat=new THREE.SpriteMaterial({map:canvasTex(cv),transparent:true,depthTest:false,depthWrite:false});
+  }
+  const s=new THREE.Sprite(_beaconMat); s.scale.setScalar(.3); s.renderOrder=998; return s;
+}
+function dotTex(){
+  if (!_dotTex){
+    const cv=document.createElement('canvas'); cv.width=cv.height=64; const c2=cv.getContext('2d');
+    const gr=c2.createRadialGradient(32,32,0,32,32,32);
+    gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(1,'rgba(255,255,255,0)');
+    c2.fillStyle=gr; c2.fillRect(0,0,64,64); _dotTex=canvasTex(cv);
+  }
+  return _dotTex;
+}
+
+/* =========================================================
+   E. SCENE-BUILDING HELPERS
+   ========================================================= */
+const proxyMat = new THREE.MeshBasicMaterial({ transparent:true, opacity:0, depthWrite:false });
+function newGroup(){ const g=new THREE.Group(); g.userData={pick:[],beacons:[],tickers:[]}; return g; }
+const tick=(g,fn)=>g.userData.tickers.push(fn);
+function label(p,text,x,y,z,o){ const s=makeLabel(text,o); s.position.set(x,y,z); p.add(s); return s; }
+function dlabel(p,text,x,y,z,o){ const s=darkLabel(text,o); s.position.set(x,y,z); p.add(s); return s; }
+
+/** Register a clickable object (raycasting target) + optional green beacon */
+function clickable(g,obj,key,o={}){
+  obj.userData.info=key;
+  obj.userData.label=o.label || (INFO[key] ? INFO[key].t : key);
+  obj.userData.base=obj.scale.clone();
+  obj.userData.noScale=!!o.noScale;
+  g.userData.pick.push(obj);
+  if (o.beacon!==false){
+    const ps=obj.scale.x||1, b=makeBeacon();
+    b.position.set((o.bx||0)/ps,(o.by??1.8)/ps,(o.bz||0)/ps);
+    b.userData.ps=ps; obj.add(b); g.userData.beacons.push(b);
+  }
+  return obj;
+}
+function floor(g,r=7){
+  g.userData.floorR=r;
+  const f=cyl(r,r,.16,0xffffff,72); f.position.y=-.08; f.castShadow=false; g.add(f);
+  const rim=mesh(new THREE.TorusGeometry(r,.045,6,120),0x93c5fd); rim.rotation.x=Math.PI/2; rim.castShadow=false; g.add(rim);
+  return f;
+}
+function link(g,a,b,o={}){
+  const {color=C.slateL,r=.03,lift=0}=o;
+  const mid=a.clone().lerp(b,.5); mid.y+=lift;
+  const curve=new THREE.QuadraticBezierCurve3(a.clone(),mid,b.clone());
+  g.add(tubeMesh(curve,r,color,40)); return curve;
+}
+function arrowHead(g,curve,color=C.slate,s=.11,u=.96){
+  const c=mesh(new THREE.ConeGeometry(s,s*2.4,12),color); c.castShadow=false;
+  c.position.copy(curve.getPoint(u));
+  c.quaternion.setFromUnitVectors(V(0,1,0),curve.getTangent(u).normalize());
+  g.add(c); return c;
+}
+function pulse(g,curve,color=C.teal,o={}){
+  const {speed=.3,offset=0,r=.08}=o;
+  const s=sph(r,color,{emissive:color,emissiveIntensity:.45}); s.castShadow=false; g.add(s);
+  s.position.copy(curve.getPoint(offset));
+  tick(g,t=>s.position.copy(curve.getPoint((t*speed+offset)%1)));
+  return s;
+}
+/** Subtle particle cloud (dust / smoke) */
+function makeParticles(n,spread,color,size=.09,opacity=.7){
+  n=IS_MOBILE?Math.ceil(n/2):n;
+  const pos=new Float32Array(n*3), vel=new Float32Array(n*3);
+  const reset=(i,y0)=>{ pos[i*3]=(Math.random()-.5)*spread.x; pos[i*3+1]=y0; pos[i*3+2]=(Math.random()-.5)*spread.z; };
+  for(let i=0;i<n;i++){ reset(i,Math.random()*spread.y); vel[i*3]=(Math.random()-.5)*.18; vel[i*3+1]=.1+Math.random()*.22; vel[i*3+2]=(Math.random()-.5)*.18; }
+  const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const pts=new THREE.Points(geo,new THREE.PointsMaterial({color,size,map:dotTex(),transparent:true,opacity,depthWrite:false}));
+  pts.frustumCulled=false;
+  pts.userData.step=dt=>{
+    for(let i=0;i<n;i++){ pos[i*3]+=vel[i*3]*dt; pos[i*3+1]+=vel[i*3+1]*dt; pos[i*3+2]+=vel[i*3+2]*dt; if(pos[i*3+1]>spread.y) reset(i,0); }
+    geo.attributes.position.needsUpdate=true;
+  };
+  return pts;
+}
+function soundRings(g,x,y,z,n=3){
+  const rings=[];
+  for(let i=0;i<n;i++){
+    const r=new THREE.Mesh(new THREE.TorusGeometry(.5,.025,6,48),new THREE.MeshBasicMaterial({color:C.amber,transparent:true,opacity:.5,depthWrite:false}));
+    r.rotation.x=Math.PI/2; r.position.set(x,y,z); g.add(r); rings.push(r);
+  }
+  const upd=t=>rings.forEach((r,i)=>{ const s=(t*.5+i/n)%1; r.scale.setScalar(.6+s*2.4); r.material.opacity=.55*(1-s); });
+  upd(0); tick(g,upd); return rings;
+}
+
+/* =========================================================
+   F. OBJECT FACTORIES (people, buildings, equipment)
+   ========================================================= */
+function makeLimb(r,len,c,endType,endColor){
+  const g=new THREE.Group();
+  const seg=mesh(new THREE.CapsuleGeometry(r,len,6,14),c);
+  seg.position.y=-(len/2+r*.4);
+  g.add(seg);
+  if(endType==='hand'){
+    const hand=sph(r*1.12,endColor||C.skin); hand.scale.set(.9,1.15,.85);
+    hand.position.y=-(len+r*.9); g.add(hand);
+  } else if(endType==='shoe'){
+    const shoe=mesh(new THREE.CapsuleGeometry(r*1.15,.14,6,12),endColor||0x1e293b);
+    shoe.rotation.x=Math.PI/2; shoe.scale.set(1,1,.75);
+    shoe.position.set(0,-(len+r*.8),.05); g.add(shoe);
+  }
+  return g;
+}
+function createPerson(o={}){
+  const {shirt=C.blue,pants=C.slateD,helmet=null,coat=false,vest=null,tie=null,hair=0x261e1a}=o;
+  const g=new THREE.Group(), top=coat?C.white:shirt;
+
+  // Articulated legs with shoes (pivot at hip y=0.78)
+  const legL=at(makeLimb(.078,.58,pants,'shoe',0x1e293b),-.105,.78,0);
+  const legR=at(makeLimb(.078,.58,pants,'shoe',0x1e293b),.105,.78,0);
+
+  // Articulated arms with hands (pivot at shoulder y=1.38)
+  const armL=at(makeLimb(.058,.44,top,'hand',C.skin),-.275,1.38,0);
+  const armR=at(makeLimb(.058,.44,top,'hand',C.skin),.275,1.38,0);
+  armL.rotation.z=.08; armR.rotation.z=-.08;
+
+  // Rounded shoulders + tapered torso + pelvis + neck
+  const torso=mesh(new THREE.CylinderGeometry(.21,.175,.56,18),top); torso.scale.set(1.12,1,.66); torso.position.set(0,1.11,0);
+  const hip=sph(.185,pants); hip.scale.set(1.06,.55,.68); hip.position.set(0,.81,0);
+  const shL=sph(.072,top); shL.position.set(-.255,1.36,0);
+  const shR=sph(.072,top); shR.position.set(.255,1.36,0);
+  const neck=cyl(.062,.072,.14,C.skin,14); neck.position.set(0,1.44,0);
+  const collar=mesh(new THREE.TorusGeometry(.085,.022,8,18),coat?C.white:0xf1f5f9); collar.rotation.x=Math.PI/2; collar.position.set(0,1.39,.01);
+
+  // Lifelike Head + Face (eyes, brows, nose, smile, ears, hair)
+  const headG=new THREE.Group(); headG.position.set(0,1.64,0);
+  const head=sph(.165,C.skin); head.scale.set(.94,1.08,.98); headG.add(head);
+  // Ears
+  [-1,1].forEach(s=>{ const ear=sph(.038,C.skin); ear.scale.set(.5,1,.7); ear.position.set(s*.152,-.01,0); headG.add(ear); });
+  // Eyes & eyebrows
+  [-1,1].forEach(s=>{
+    const eyeW=sph(.024,0xffffff); eyeW.scale.set(1,.85,.6); eyeW.position.set(s*.055,.025,.142);
+    const pupil=sph(.014,0x1e293b); pupil.position.set(s*.055,.025,.154);
+    const brow=box(.045,.012,.015,hair); brow.position.set(s*.055,.058,.148); brow.rotation.z=-s*.08;
+    headG.add(eyeW,pupil,brow);
+  });
+  // Nose & friendly smile
+  const nose=sph(.02,0xc89a76); nose.scale.set(.8,1.1,1.1); nose.position.set(0,-.005,.162);
+  const smile=mesh(new THREE.TorusGeometry(.034,.008,6,14,Math.PI),0x9f4a45);
+  smile.rotation.z=Math.PI; smile.position.set(0,-.055,.148);
+  headG.add(nose,smile);
+
+  // Hair or Hair + Safety Helmet
+  if(helmet===null){
+    const hairTop=mesh(new THREE.SphereGeometry(.172,20,12,0,TAU,0,Math.PI*.58),hair);
+    hairTop.scale.set(.96,1.06,1.02); hairTop.rotation.x=-.15; hairTop.position.set(0,.015,-.01);
+    const hairBack=sph(.15,hair); hairBack.scale.set(.95,.85,.75); hairBack.position.set(0,.01,-.055);
+    headG.add(hairTop,hairBack);
+  } else {
+    const hairBack=sph(.152,hair); hairBack.scale.set(.96,.75,.75); hairBack.position.set(0,-.01,-.045);
+    const dome=mesh(new THREE.SphereGeometry(.188,22,12,0,TAU,0,Math.PI*.52),helmet); dome.position.set(0,.03,0);
+    const brim=cyl(.21,.22,.022,helmet,24); brim.scale.set(1,1,1.15); brim.position.set(0,.03,.025);
+    const ridge=box(.04,.04,.28,helmet); ridge.position.set(0,.205,0);
+    headG.add(hairBack,dome,brim,ridge);
+  }
+
+  add(g,legL,legR,armL,armR,hip,torso,shL,shR,neck,collar,headG);
+
+  if(coat){
+    const skirt=mesh(new THREE.CylinderGeometry(.21,.24,.34,18),C.white); skirt.scale.set(1.12,1,.68); skirt.position.set(0,.72,0);
+    const inner=box(.11,.42,.02,shirt); inner.position.set(0,1.18,.125);
+    add(g,skirt,inner);
+  }
+  if(vest){
+    const v=mesh(new THREE.CylinderGeometry(.22,.19,.44,18),vest); v.scale.set(1.13,1,.68); v.position.set(0,1.13,0);
+    const stripe=mesh(new THREE.CylinderGeometry(.223,.21,.055,18),0xf1f5f9); stripe.scale.set(1.14,1,.69); stripe.position.set(0,1.01,0);
+    add(g,v,stripe);
+  }
+  if(tie) add(g, at(box(.055,.32,.02,tie),0,1.18,.135));
+
+  g.userData.parts={legL,legR,armL,armR};
+  return g;
+}
+const createWorker=(helmet=C.amber)=>createPerson({shirt:C.blue,helmet,vest:0xd9a441});
+function createDoctor(accent=C.teal){
+  const d=createPerson({shirt:accent,coat:true,pants:C.navy2,hair:0x2c221e});
+  const st=mesh(new THREE.TorusGeometry(.115,.014,8,24),C.slateD); st.position.set(0,1.35,.1); st.rotation.x=1.2;
+  const bell=cyl(.026,.026,.016,C.steel,14); bell.rotation.x=Math.PI/2; bell.position.set(-.09,1.18,.14);
+  const badge=box(.085,.095,.015,accent); badge.position.set(.12,1.24,.135);
+  add(d,st,bell,badge);
+  return d;
+}
+function createJP(){
+  const j=createPerson({shirt:C.navy2,helmet:0xf8fafc,pants:C.slateD});
+  const cb=at(box(.24,.3,.025,0xf8fafc),.24,1.04,.18); cb.rotation.x=-.45;
+  add(j, cb, at(box(.09,.035,.035,C.slateD),.24,1.17,.12));
+  return j;
+}
+const createHR=()=>createPerson({shirt:0x7c8ea6,pants:C.navy,hair:0x3b2820});
+const createEmployer=()=>createPerson({shirt:C.navy,pants:C.navy,tie:C.teal,hair:0x332b28});
+const createSupervisor=()=>createPerson({shirt:C.blue,helmet:C.teal,pants:C.slateD});
+function walk(p,t,amp=.45,spd=6){
+  const {legL,legR,armL,armR}=p.userData.parts, s=Math.sin(t*spd)*amp;
+  legL.rotation.x=s; legR.rotation.x=-s; armL.rotation.x=-s*.7; armR.rotation.x=s*.7;
+}
+function createFactory(){
+  const f=new THREE.Group();
+  add(f, at(box(4,2,2.6,0xdde3ea),0,1,0), at(box(.9,1.1,.05,C.navy2),.6,.55,1.31), at(box(3.4,.32,.03,0x9fbfd2),0,1.5,1.31));
+  for(let i=0;i<3;i++){
+    const r=box(1.42,.08,2.64,C.slate); r.rotation.z=.42; at(r,-1.33+i*1.33,2.29,0);
+    add(f, r, at(box(.04,.56,2.5,0x9fbfd2),-.68+i*1.33,2.27,0));
+  }
+  add(f, at(cyl(.17,.22,1.7,C.slate,16),1.5,2.85,-.7), at(cyl(.23,.23,.08,C.amber,16),1.5,3.3,-.7));
+  return f;
+}
+function createMachine(){
+  const m=new THREE.Group();
+  add(m, at(box(1.2,.7,1,C.steel),0,.35,0), at(box(1.22,.08,1.02,C.amber),0,.66,0),
+    at(box(.28,1.7,.28,C.slateD),-.42,1.4,-.3), at(box(.28,1.7,.28,C.slateD),.42,1.4,-.3),
+    at(box(1.1,.42,.7,C.navy2),0,2.25,-.1), at(cyl(.12,.12,.6,C.steel,12),0,1.75,0), at(box(.5,.12,.5,C.slate),0,1.4,0));
+  return m;
+}
+function createTanks(){
+  const t=new THREE.Group();
+  [[0,0,C.amber],[.95,.2,0x7b8fa6],[.45,-.85,C.amber]].forEach(([x,z,c])=>{
+    add(t, at(cyl(.4,.4,1.3,c,24),x,.65,z), at(cyl(.41,.41,.16,0xf1f5f9,24),x,.85,z), at(cyl(.12,.12,.12,C.slateD,12),x,1.36,z));
+  });
+  return t;
+}
+function createExamStation(){
+  const e=new THREE.Group();
+  add(e, at(box(1.7,.5,.65,C.slateL),0,.25,0), at(box(1.7,.12,.7,0xf8fafc),0,.56,0), at(box(.45,.1,.55,0xe2e8f0),-.6,.67,0),
+    at(box(1.9,1.3,.05,C.tealL),0,.9,-.55), at(cyl(.04,.04,1.8,C.slateD,8),1.1,.9,-.3));
+  const cross=new THREE.Group(); add(cross, box(.12,.42,.05,C.teal), box(.42,.12,.05,C.teal)); cross.position.set(1.1,1.95,-.3);
+  e.add(cross); return e;
+}
+function createPPE(){
+  const p=new THREE.Group();
+  const hm=mesh(new THREE.SphereGeometry(.2,20,10,0,TAU,0,Math.PI/2),C.amber); at(hm,-.25,1.5,0);
+  const hm2=mesh(new THREE.SphereGeometry(.2,20,10,0,TAU,0,Math.PI/2),0xf8fafc); at(hm2,.25,1.5,0);
+  const band=mesh(new THREE.TorusGeometry(.16,.025,8,24,Math.PI),C.navy2); at(band,0,1.05,.25);
+  const cupL=at(cyl(.08,.08,.08,C.navy2,16),-.16,1.05,.25); cupL.rotation.z=Math.PI/2;
+  const cupR=at(cyl(.08,.08,.08,C.navy2,16),.16,1.05,.25); cupR.rotation.z=Math.PI/2;
+  const mask=at(sph(.12,0xf1f5f9),0,.6,.25); mask.scale.set(1,.8,.6);
+  add(p, at(box(1.1,1.5,.4,C.slateL),0,.75,0), hm, hm2, band, cupL, cupR, mask);
+  return p;
+}
+function createService(){
+  const s=new THREE.Group();
+  add(s, at(box(2.8,2,2,0xf8fafc),0,1,0), at(box(3,.14,2.2,C.navy2),0,2.07,0), at(box(1,.9,.05,0x9fbfd2),0,.45,1.01),
+    at(box(2.4,.22,.03,C.teal),0,1.75,1.01), at(box(.5,.4,.03,0x9fbfd2),.9,1.2,1.01));
+  const cross=new THREE.Group(); add(cross, box(.16,.5,.05,C.teal), box(.5,.16,.05,C.teal)); cross.position.set(-.9,1.2,1.03);
+  s.add(cross); return s;
+}
+function treeNode(g,key,x,y,text,sub,c){
+  const grp=new THREE.Group(); grp.position.set(x,y,0);
+  const s=makeLabel(text,{h:.36,sub,fg:'#ffffff',bg:hexA(c,.97),border:hex(c),subColor:'#dbe7f0'}); grp.add(s);
+  const slab=box(s.scale.x+.3,s.scale.y+.24,.22,c); slab.position.z=-.2; grp.add(slab);
+  g.add(grp); clickable(g,grp,key,{beacon:false}); return grp;
+}
+
+/* =========================================================
+   G. SECTION SCENES (one builder per section)
+   ========================================================= */
+// 01 — Hero: industrial-medical ecosystem
+function buildHero(g){
+  floor(g,7.6);
+  const lane=box(13,.012,.12,C.amber); lane.position.set(0,.006,1.95); lane.castShadow=false; g.add(lane);
+  const fac=createFactory(); fac.position.set(-2.4,0,-3.6); g.add(fac);
+  const smoke=makeParticles(24,{x:.5,y:2.2,z:.5},0xb8c4d2,.22,.5); smoke.position.set(-.9,3.75,-4.3); g.add(smoke);
+  tick(g,(t,dt)=>smoke.userData.step(dt));
+
+  const mac=createMachine(); mac.position.set(2.5,0,-1.7); face(mac,-.4,1); g.add(mac);
+  clickable(g,mac,'noise',{by:2.9}); soundRings(g,2.5,1.5,-1.7);
+
+  const tanks=createTanks(); tanks.position.set(-4.7,0,.6); g.add(tanks);
+  clickable(g,tanks,'chem',{bx:1.1,by:1.7});
+
+  const vent=new THREE.Group();
+  const duct=new THREE.CatmullRomCurve3([V(-3.6,2.3,-2.25),V(-4.3,3.05,-1.2),V(-4.5,2.95,.2),V(-4.5,2.6,.6)]);
+  vent.add(tubeMesh(duct,.14,C.steel,48));
+  vent.add(at(mesh(new THREE.ConeGeometry(.6,.55,24,1,true),C.steel,{side:THREE.DoubleSide}),-4.5,2.35,.6));
+  g.add(vent); clickable(g,vent,'vent',{noScale:true,bx:-4.5,by:3.2,bz:.6});
+
+  const bench=new THREE.Group(); add(bench, at(box(1.4,.8,.8,C.steel),0,.4,0), at(cyl(.22,.22,.12,C.slateD,20),.2,.9,0));
+  bench.position.set(3.9,0,2); g.add(bench);
+  const gm=createWorker(C.amber); gm.position.set(3.9,0,2.85); face(gm,0,-1); g.add(gm);
+  const dust=makeParticles(90,{x:1.8,y:2.2,z:1.6},C.dust,.1,.75); dust.position.set(3.9,.85,2); g.add(dust);
+  tick(g,(t,dt)=>dust.userData.step(dt));
+  const dustHit=new THREE.Mesh(new THREE.SphereGeometry(.95,12,8),proxyMat); dustHit.position.set(3.9,1.7,2); g.add(dustHit);
+  clickable(g,dustHit,'silica',{noScale:true,by:1.3});
+
+  const w=createWorker(); w.position.set(1.3,0,.3); face(w,1.2,-2); g.add(w); clickable(g,w,'worker',{by:2.2});
+  tick(g,t=>{ w.userData.parts.armR.rotation.x=-.4+Math.sin(t*2)*.15; });
+  const jp=createJP(); jp.position.set(-1.5,0,1.0); face(jp,2.8,-.7); g.add(jp); clickable(g,jp,'jp',{by:2.2});
+  const ex=createExamStation(); ex.position.set(-1.9,0,3.7); g.add(ex); clickable(g,ex,'exam',{by:2.4});
+  const doc=createDoctor(); doc.position.set(-.5,0,3.9); face(doc,-1,-.2); g.add(doc); clickable(g,doc,'doctor',{by:2.2});
+  const ppe=createPPE(); ppe.position.set(5.4,0,-.6); face(ppe,-1,.3); g.add(ppe); clickable(g,ppe,'ppe',{by:2.1});
+}
+
+// 02 — Continuous cycle
+function buildCycle(g){
+  floor(g,6.2);
+  const R=3.4, items=[['c_hazard','สิ่งคุกคาม','Hazard',C.amber],['c_exposure','การสัมผัส','Exposure',C.dust],['c_worker','คนทำงาน','Worker',C.blue],
+    ['c_surv','เฝ้าระวังสุขภาพ','Surveillance',C.teal],['c_detect','ตรวจพบ','Detection',C.navy2],['c_prevent','ป้องกัน/ควบคุม','Prevention',C.teal],['c_rtw','กลับเข้าทำงาน','Return to Work',C.green]];
+  const ring=mesh(new THREE.TorusGeometry(R,.05,8,140),C.slateL); ring.rotation.x=Math.PI/2; ring.position.y=.1; ring.castShadow=false; g.add(ring);
+  const n=items.length;
+  items.forEach(([k,th,en,c],i)=>{
+    const a=-Math.PI/2+i*TAU/n, x=R*Math.cos(a), z=R*Math.sin(a);
+    const node=new THREE.Group(); node.position.set(x,0,z);
+    add(node, at(cyl(.62,.68,.3,c,40),0,.15,0), at(cyl(.48,.48,.05,0xf8fafc,40),0,.33,0), at(cyl(.26,.26,.07,c,32),0,.38,0));
+    label(node,th,0,1.15,0,{h:.34,sub:`${i+1} · ${en}`,accent:hex(c)});
+    g.add(node); clickable(g,node,k,{beacon:false});
+    tick(g,t=>{ node.position.y=Math.sin(t*1.4+i)*.05; });
+    const am=a+TAU/n/2, cone=mesh(new THREE.ConeGeometry(.13,.32,12),C.slate);
+    cone.position.set(R*Math.cos(am),.12,R*Math.sin(am));
+    cone.quaternion.setFromUnitVectors(V(0,1,0),V(-Math.sin(am),0,Math.cos(am))); cone.castShadow=false; g.add(cone);
+  });
+  add(g, at(cyl(1.25,1.35,.24,C.navy,48),0,.12,0), at(cyl(1.05,1.05,.03,C.teal,48),0,.255,0));
+  dlabel(g,'วงจรต่อเนื่อง',0,1.0,0,{h:.36,sub:'Continuous cycle'});
+  for(let k=0;k<2;k++){
+    const s=sph(.09,C.teal,{emissive:C.teal,emissiveIntensity:.5}); s.castShadow=false; g.add(s);
+    const place=t=>{ const a=-Math.PI/2+t*.35+k*Math.PI; s.position.set(R*Math.cos(a),.18,R*Math.sin(a)); };
+    place(0); tick(g,place);
+  }
+}
+
+// 03 — Interconnected legal document cards
+function buildLaws(g){
+  floor(g,6.4);
+  const hubPos=V(0,.3,1.6);
+  g.add(at(cyl(1,1.1,.3,C.navy,48),0,.15,1.6));
+  dlabel(g,'สถานประกอบการ • ลูกจ้าง',0,.95,1.6,{h:.3,sub:'กฎหมายทั้ง 4 กลุ่มมาบรรจบที่นี่'});
+  const laws=[['law1','พระราชบัญญัติความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน พ.ศ. 2554','พ.ร.บ.'],
+    ['law2','กฎกระทรวงกำหนดมาตรฐานการตรวจสุขภาพลูกจ้างซึ่งทำงานเกี่ยวกับปัจจัยเสี่ยง พ.ศ. 2563','กฎกระทรวง'],
+    ['law3','พระราชบัญญัติควบคุมโรคจากการประกอบอาชีพและโรคจากสิ่งแวดล้อม พ.ศ. 2562','พ.ร.บ.'],
+    ['law4','กฎหมายเกี่ยวกับมาตรฐานและการขึ้นทะเบียนหน่วยบริการอาชีวเวชกรรม','หน่วยบริการ']];
+  const tops=[];
+  laws.forEach(([k,title,tag],i)=>{
+    const x=(i-1.5)*2.3, z=-Math.abs(i-1.5)*.45, y=2.75;
+    const front=new THREE.MeshStandardMaterial({map:makeDocTexture(i+1,title,tag),roughness:.9});
+    const edge=M(0xe2e8f0), back=M(C.navy2);
+    const card=new THREE.Mesh(new THREE.BoxGeometry(1.95,2.5,.06),[edge,edge,edge,edge,front,back]); card.castShadow=true;
+    const cg=new THREE.Group(); cg.position.set(x,y,z); cg.rotation.y=-(i-1.5)*.14; cg.add(card); g.add(cg);
+    clickable(g,cg,k,{by:1.55});
+    tick(g,t=>{ cg.position.y=y+Math.sin(t*1.1+i*.9)*.06; });
+    const cv=link(g,V(x,y-1.3,z),hubPos,{color:C.tealL,r:.025,lift:-.2});
+    pulse(g,cv,C.teal,{speed:.25,offset:i*.25,r:.07});
+    tops.push(V(x,y+1.3,z));
+  });
+  for(let i=0;i<3;i++){ const cv=link(g,tops[i],tops[i+1],{color:C.slateL,r:.02,lift:.55}); pulse(g,cv,C.navy2,{speed:.18,offset:i*.3,r:.05}); }
+  label(g,'กฎหมายเชื่อมโยงกัน ต้องอ่านประกอบกัน',0,4.9,-.6,{h:.28});
+}
+
+// 04 — Worker surrounded by hazard categories
+function createHazards(g){
+  const cats=[
+    {n:'กายภาพ',en:'Physical',c:C.blue,geo:()=>new THREE.OctahedronGeometry(.24),items:[['h_noise','เสียงดัง'],['h_heat','ความร้อน'],['h_vib','สั่นสะเทือน'],['h_rad','รังสี']]},
+    {n:'เคมี',en:'Chemical',c:C.amber,geo:()=>new THREE.CylinderGeometry(.18,.18,.4,16),items:[['h_lead','ตะกั่ว'],['h_solv','ตัวทำละลาย'],['h_dust','ฝุ่น'],['h_fume','ฟูมโลหะ']]},
+    {n:'ชีวภาพ',en:'Biological',c:C.teal,geo:()=>new THREE.IcosahedronGeometry(.24,1),items:[['h_virus','ไวรัส'],['h_bact','แบคทีเรีย']]},
+    {n:'การยศาสตร์ / จิตสังคม',en:'Ergonomic / Psychosocial',c:C.violet,geo:()=>new THREE.BoxGeometry(.34,.34,.34),items:[['h_rep','งานซ้ำซาก'],['h_manual','ยกเคลื่อนย้าย'],['h_post','ท่าทาง'],['h_stress','ความเครียด']]}
+  ];
+  const total=14+cats.length, R=3.5, a0=-Math.PI/2; let slot=0;
+  cats.forEach(cat=>{
+    const first=slot;
+    cat.items.forEach(([k,th])=>{
+      const sIdx=slot, a=a0+(slot+.5)/total*TAU, x=R*Math.cos(a), z=R*Math.sin(a);
+      const it=new THREE.Group(); it.position.set(x,0,z);
+      const shape=mesh(cat.geo(),cat.c); shape.position.y=.6;
+      add(it, at(cyl(.36,.4,.22,0xf1f5f9,28),0,.11,0), at(cyl(.37,.37,.03,cat.c,28),0,.235,0), shape);
+      label(it,th,0,1.2,0,{h:.27,accent:hex(cat.c)});
+      g.add(it); clickable(g,it,k,{beacon:false});
+      tick(g,t=>{ shape.rotation.y=t*.6; shape.position.y=.6+Math.sin(t*1.6+sIdx)*.05; });
+      g.add(tubeMesh(new THREE.LineCurve3(V(.55*Math.cos(a),.03,.55*Math.sin(a)),V((R-.42)*Math.cos(a),.03,(R-.42)*Math.sin(a))),.018,cat.c,2));
+      slot++;
+    });
+    const mid=a0+((first+slot)/2)/total*TAU;
+    dlabel(g,cat.n,5.0*Math.cos(mid),.45,5.0*Math.sin(mid),{h:.3,sub:cat.en});
+    slot++;
+  });
+}
+function buildHazards(g){
+  floor(g,6);
+  const w=createWorker(); w.scale.setScalar(1.3); g.add(w); clickable(g,w,'worker',{by:2.6});
+  createHazards(g);
+}
+
+// 05 — Isometric factory floor with hazard zones / SEG
+function buildRisk(g){
+  const base=box(11.2,.16,8.6,C.paper); base.position.y=-.08; base.castShadow=false; g.add(base);
+  const zones=[['z_noise','โซนเครื่องจักร • เสียงดัง',-2.75,-2.1,C.amber],['z_chem','โซนสารเคมี',2.75,-2.1,C.red],['z_dust','โซนงานฝุ่น',-2.75,2.1,C.dust],['z_office','สำนักงาน',2.75,2.1,C.blue]];
+  zones.forEach(([k,name,x,z,c])=>{
+    const zm=new THREE.Mesh(new THREE.BoxGeometry(5.1,.04,3.9),new THREE.MeshStandardMaterial({color:c,transparent:true,opacity:.2,roughness:1}));
+    zm.position.set(x,.02,z); zm.receiveShadow=true; g.add(zm);
+    [[0,1.95,5.1,.06],[0,-1.95,5.1,.06],[2.55,0,.06,3.9],[-2.55,0,.06,3.9]].forEach(([dx,dz,w,d])=>{ const e=box(w,.05,d,c); e.position.set(x+dx,.03,z+dz); e.castShadow=false; g.add(e); });
+    clickable(g,zm,k,{label:name,noScale:true,bx:1.9,by:1.6,bz:-1.3});
+    label(g,name,x,2.3,z-1.4,{h:.3,accent:hex(c)});
+  });
+  [[-3.9,-2.5],[-1.9,-2.6]].forEach(([x,z])=>{ const m=createMachine(); m.scale.setScalar(.75); m.position.set(x,0,z); g.add(m); soundRings(g,x,1.1,z,2); });
+  [[-3.6,-1.1],[-1.6,-1.2]].forEach(([x,z])=>{ const w=createWorker(C.amber); w.scale.setScalar(.8); w.position.set(x,0,z); face(w,0,-1); g.add(w); });
+  const tk=createTanks(); tk.scale.setScalar(.85); tk.position.set(1.8,0,-2.8); g.add(tk);
+  const cw=createWorker(C.teal); cw.scale.setScalar(.8); cw.position.set(3.6,0,-1.5); face(cw,-1,-.6); g.add(cw);
+  g.add(at(box(1.3,.75,.7,C.steel),-2.75,.375,2.0));
+  const dp=makeParticles(60,{x:2.2,y:1.8,z:1.8},C.dust,.09,.7); dp.position.set(-2.75,.75,2.0); g.add(dp); tick(g,(t,dt)=>dp.userData.step(dt));
+  [[-4.0,2.9],[-1.5,2.9]].forEach(([x,z])=>{ const w=createWorker(0x8a6d4b); w.scale.setScalar(.8); w.position.set(x,0,z); face(w,0,-1); g.add(w); });
+  [[1.9,1.7],[3.6,1.7]].forEach(([x,z])=>{
+    add(g, at(box(1.2,.06,.6,0xe2e8f0),x,.72,z), at(box(1.1,.7,.08,C.slateL),x,.36,z-.25), at(box(.5,.34,.04,C.navy),x,1.0,z-.15));
+    const p=createPerson({shirt:0x7c8ea6,pants:C.navy}); p.scale.setScalar(.8); p.position.set(x,0,z+.65); face(p,0,-1); g.add(p);
+  });
+  label(g,'สีหมวกนิรภัย = กลุ่มผู้สัมผัสคล้ายกัน (SEG)',0,.5,4.75,{h:.28});
+}
+
+// 06 — Employment pathway timeline
+function buildTimeline(g){
+  floor(g,7.2);
+  const curve=new THREE.CatmullRomCurve3([V(-5.6,0,1.4),V(-3.7,0,-.5),V(-1.8,0,1.1),V(0,0,-.5),V(1.8,0,1.1),V(3.7,0,-.5),V(5.6,0,1.2)]);
+  const path=tubeMesh(curve,.34,0xdfe7ee,160); path.scale.y=.12; path.position.y=.04; path.receiveShadow=true; g.add(path);
+  const line=tubeMesh(curve,.03,C.teal,160); line.position.y=.1; g.add(line);
+  const st=[['t_pre','ก่อนเริ่มงาน','Pre-placement',C.teal],['t_during','ระหว่างทำงาน','Periodic',C.teal],['t_risk','ตามปัจจัยเสี่ยง','Risk-based',C.navy2],
+    ['t_change','เปลี่ยนงาน','Job change',C.blue],['t_ill','เจ็บป่วย/บาดเจ็บ','Illness / Injury',C.amber],['t_rtw','Return to Work','Fitness review',C.green],['t_exit','ก่อนออกจากงาน','Exit',C.slate]];
+  st.forEach(([k,th,en,c],i)=>{
+    const p=curve.getPointAt(i/(st.length-1)), s=new THREE.Group(); s.position.copy(p);
+    const hi=i%2===1;
+    add(s, at(cyl(.42,.46,.2,c,32),0,.1,0), at(cyl(.04,.04,hi?1.5:.85,C.slateL,8),0,hi?.75:.43,0));
+    label(s,th,0,hi?1.95:1.25,0,{h:.3,sub:`${i+1} · ${en}`,accent:hex(c)});
+    g.add(s); clickable(g,s,k,{beacon:false});
+  });
+  const w=createWorker(); g.add(w);
+  const place=t=>{ const u=(t*.04)%1, p=curve.getPointAt(u), tg=curve.getTangentAt(u); w.position.set(p.x,.06,p.z); face(w,tg.x,tg.z); walk(w,t); };
+  place(2); tick(g,place);
+}
+
+// 07 — Occupational physician examination room
+function buildPhysician(g){
+  floor(g,6.4);
+  add(g, at(box(9,3.2,.16,0xe9eef3),0,1.6,-3.1), at(box(9,.12,.18,C.teal),0,.06,-3.0));
+  const crossG=new THREE.Group(); add(crossG, box(.24,.8,.06,C.teal), box(.8,.24,.06,C.teal)); crossG.position.set(0,2.5,-3.0); g.add(crossG);
+  add(g, at(box(2.2,.08,.9,0xf8fafc),0,.78,-1.6), at(box(2.1,.74,.06,C.slateL),0,.37,-1.98), at(box(.7,.45,.05,C.navy),0,1.12,-1.85),
+    at(box(.06,.2,.06,C.slateD),0,.88,-1.85), at(box(.22,.14,.16,C.teal),.7,.89,-1.5));
+  const booth=new THREE.Group();
+  add(booth, at(box(1.4,2.1,1.4,0xd5dde6),0,1.05,0), at(box(.5,.4,.04,0x9fbfd2),-.3,1.5,.71), at(box(.5,1.5,.03,C.slateD),.3,.75,.715));
+  booth.position.set(-3.5,0,-1.9); g.add(booth); clickable(g,booth,'q_equip',{by:2.6});
+  label(g,'ห้องตรวจการได้ยิน',-3.5,2.95,-1.9,{h:.24});
+  const xr=new THREE.Group();
+  add(xr, box(1.3,.9,.05,0xeaf3f8,{emissive:0xeaf3f8,emissiveIntensity:.4}));
+  [-1,1].forEach(s=>{ const l=sph(.17,C.slate); l.scale.set(.8,1.4,.15); l.position.set(s*.2,0,.04); xr.add(l); });
+  xr.position.set(3,2,-3.0); g.add(xr); clickable(g,xr,'q_equip',{by:.8});
+  const dA=createDoctor(C.teal); dA.position.set(-1.7,0,-.2); face(dA,.4,1); g.add(dA); clickable(g,dA,'q_occmed',{by:2.3});
+  const dB=createDoctor(C.navy2); dB.position.set(1.7,0,-.2); face(dB,-.4,1); g.add(dB); clickable(g,dB,'q_trained',{by:2.3});
+  add(g, at(cyl(.7,.7,.03,C.teal,40),-1.7,.015,-.2), at(cyl(.7,.7,.03,C.navy2,40),1.7,.015,-.2));
+  label(g,'แพทย์อาชีวเวชศาสตร์',-1.7,2.9,-.2,{h:.28,sub:'Occupational physician',accent:hex(C.teal)});
+  label(g,'แพทย์ที่ผ่านการอบรม',1.7,2.9,-.2,{h:.28,sub:'ตามหลักสูตรที่กำหนด',accent:hex(C.navy2)});
+  const w=createWorker(); w.position.set(0,0,1.0); face(w,0,-1); g.add(w); clickable(g,w,'worker',{by:2.2});
+  label(g,'การตรวจตามปัจจัยเสี่ยง ≠ การตรวจสุขภาพทั่วไป',0,.35,2.9,{h:.3,bg:'rgba(232,243,241,.97)',border:'#2a8c82'});
+}
+
+// 08 — Occupational health service flow
+function buildFacility(g){
+  floor(g,7.2);
+  const emp=createFactory(); emp.scale.setScalar(.55); emp.position.set(-5,0,-.6); g.add(emp); clickable(g,emp,'f_employer',{by:2.4});
+  const svc=createService(); svc.position.set(-1.5,0,-.9); g.add(svc); clickable(g,svc,'f_service',{by:2.8});
+  const doc=createDoctor(); doc.position.set(1.7,0,-.1); face(doc,1,.5); g.add(doc); clickable(g,doc,'f_doctor',{by:2.3});
+  const wk=createWorker(); wk.position.set(4.4,0,.1); face(wk,-1,.4); g.add(wk); clickable(g,wk,'f_worker',{by:2.3});
+  [['นายจ้าง','Employer',-5,C.navy2],['หน่วยบริการที่ขึ้นทะเบียน','Registered OH Service',-1.5,C.teal],['แพทย์ผู้ตรวจ','Qualified physician',1.7,C.teal],['พนักงาน','Worker',4.4,C.blue]]
+    .forEach(([t,s,x,c])=>label(g,t,x,.45,1.75,{h:.28,sub:s,accent:hex(c)}));
+  label(g,'บุคลากร • เครื่องมือ • มาตรฐาน • เอกสาร • รายงาน',-1.5,3.5,-.9,{h:.24});
+  const P=[V(-5,1.3,-.6),V(-1.5,2.2,-.9),V(1.7,1.6,-.1),V(4.4,1.6,.1)];
+  for(let i=0;i<3;i++){ const cv=link(g,P[i],P[i+1],{color:C.tealL,r:.03,lift:1.1}); arrowHead(g,cv,C.teal,.1,.93); pulse(g,cv,C.teal,{speed:.3,offset:i*.33}); }
+  const warn=new THREE.Group(); warn.position.set(.6,0,3.4);
+  const tri=mesh(new THREE.CylinderGeometry(.55,.55,.08,3),C.amber); tri.rotation.x=-Math.PI/2; tri.position.y=1.5;
+  add(warn, tri, at(box(.07,.24,.1,C.navy),0,1.6,.06), at(box(.07,.07,.1,C.navy),0,1.38,.06), at(cyl(.04,.04,1.2,C.slateD,8),0,.6,0));
+  g.add(warn); clickable(g,warn,'f_warn',{beacon:false});
+  label(g,'ตรวจสอบบทกำหนดโทษ\nจากกฎหมายฉบับปัจจุบันก่อนเผยแพร่',2.9,1.5,3.4,{h:.25,bg:'rgba(253,245,230,.97)',border:'#c98a1b',fg:'#7a4f0e'});
+}
+
+// 09 — Interactive human body
+function organ(g,parent,key,center,build,lab){
+  const o=new THREE.Group(); o.position.copy(center); build(o); parent.add(o);
+  const [text,sub,lx,ly,ax,ay,az,c]=lab;
+  label(o,text,lx-center.x,ly-center.y,-center.z,{h:.3,sub,accent:hex(c)});
+  o.add(tubeMesh(new THREE.LineCurve3(V(lx-center.x,ly-center.y,-center.z),V(ax-center.x,ay-center.y,az-center.z)),.008,C.slate,2));
+  clickable(g,o,key,{beacon:false});
+  return o;
+}
+function createHumanBody(g){
+  const body=new THREE.Group(); g.add(body);
+  const skin=new THREE.MeshStandardMaterial({color:0xb8c6d6,transparent:true,opacity:.26,roughness:.5,depthWrite:false});
+  const S=(geo,x,y,z,sx=1,sy=1,sz=1,rz=0)=>{ const m=new THREE.Mesh(geo,skin); m.position.set(x,y,z); m.scale.set(sx,sy,sz); m.rotation.z=rz; m.renderOrder=2; body.add(m); return m; };
+  S(new THREE.SphereGeometry(.34,32,24),0,3.3,0,1,1.1,1);
+  S(new THREE.CylinderGeometry(.13,.15,.32,16),0,2.92,0);
+  S(new THREE.CapsuleGeometry(.48,.5,8,24),0,2.15,0,1,1,.56);
+  S(new THREE.SphereGeometry(.42,24,16),0,1.45,0,1,.55,.6);
+  [-1,1].forEach(s=>{ S(new THREE.CapsuleGeometry(.11,.95,6,16),s*.66,2.12,0,1,1,1,s*.12); S(new THREE.CapsuleGeometry(.15,1.1,6,16),s*.22,.72,0); });
+
+  organ(g,body,'b_ear',V(0,3.3,0),o=>{
+    [-1,1].forEach(s=>{ const e=sph(.075,C.amber); e.scale.set(.6,1,1); e.position.set(s*.355,0,0); o.add(e); });
+    const rings=[];
+    for(let i=0;i<3;i++){ const r=new THREE.Mesh(new THREE.TorusGeometry(.12,.012,6,32),new THREE.MeshBasicMaterial({color:C.amber,transparent:true,opacity:.6,depthWrite:false})); r.rotation.y=Math.PI/2; o.add(r); rings.push(r); }
+    const upd=t=>rings.forEach((r,i)=>{ const s=(t*.6+i/3)%1; r.position.set(-.45-s*.5,0,0); r.scale.setScalar(.7+s*1.2); r.material.opacity=.6*(1-s); });
+    upd(0); tick(g,upd);
+  },['หู','เสียงดัง → NIHL',-1.6,3.55,-.38,3.3,0,C.amber]);
+
+  organ(g,body,'b_nerve',V(0,2.6,0),o=>{
+    const br=sph(.24,0x5f7fb0); br.scale.set(1,.82,1.1); br.position.set(0,.74,0); o.add(br);
+    o.add(tubeMesh(new THREE.LineCurve3(V(0,.52,-.1),V(0,-1.15,-.12)),.03,0x5f7fb0,4));
+    [-1,1].forEach(s=>{
+      o.add(tubeMesh(new THREE.CatmullRomCurve3([V(0,.25,-.1),V(s*.45,.1,-.02),V(s*.7,-.6,0),V(s*.74,-1.05,0)]),.012,0x5f7fb0,24));
+      o.add(tubeMesh(new THREE.CatmullRomCurve3([V(0,-1.1,-.1),V(s*.22,-1.4,0),V(s*.24,-2.3,0)]),.014,0x5f7fb0,24));
+    });
+  },['ระบบประสาท','ตัวทำละลาย / สารพิษ',1.65,3.45,.2,3.36,0,0x5f7fb0]);
+
+  organ(g,body,'b_lung',V(0,2.42,.03),o=>{
+    [-1,1].forEach(s=>{ const l=sph(.22,0xb9746e); l.scale.set(1,1.55,.75); l.position.set(s*.21,0,0); o.add(l); });
+    o.add(at(cyl(.04,.04,.4,0xd6a5a0,10),0,.42,0));
+  },['ปอด','ฝุ่นซิลิกา / แร่ใยหิน',1.7,2.6,.38,2.5,.03,0xb9746e]);
+
+  organ(g,body,'b_blood',V(.06,2.28,.16),o=>{
+    const h=sph(.11,0xa8323a); h.scale.set(1,1.15,.9); o.add(h);
+    [[V(0,0,0),V(-.04,-.5,-.05),V(-.06,-.9,-.08)],[V(-.06,-.9,-.08),V(-.2,-1.3,-.12),V(-.28,-2.1,-.16)],[V(-.06,-.9,-.08),V(.1,-1.3,-.12),V(.16,-2.1,-.16)],
+     [V(0,.08,0),V(-.4,.3,-.12),V(-.66,-.1,-.16),V(-.76,-.7,-.16)],[V(0,.08,0),V(.35,.3,-.12),V(.6,-.1,-.16),V(.66,-.7,-.16)]]
+      .forEach(p=>o.add(tubeMesh(new THREE.CatmullRomCurve3(p),.018,0xa8323a,24)));
+  },['เลือด','ตะกั่ว',-1.65,2.2,.04,2.3,.16,0xa8323a]);
+
+  organ(g,body,'b_msk',V(0,1.6,-.2),o=>{
+    for(let i=0;i<9;i++){ const v=box(.12,.09,.1,C.teal); v.position.set(0,-.1+i*.16,0); o.add(v); }
+    [[-.22,-.95,.2],[.22,-.95,.2],[-.55,1.12,.2],[.55,1.12,.2]].forEach(([x,y,z])=>{ const j=sph(.09,C.teal); j.position.set(x,y,z); o.add(j); });
+  },['กล้ามเนื้อและกระดูก','การยศาสตร์',1.6,1.0,.24,.65,0,C.teal]);
+
+  tick(g,t=>{ body.rotation.y=Math.sin(t*.35)*.3; });
+  return body;
+}
+function buildBody(g){
+  floor(g,3.2); createHumanBody(g);
+  label(g,'คลิกอวัยวะเพื่อดูเส้นทาง Hazard → Surveillance',0,.3,2.2,{h:.24});
+}
+
+// 10 — Decision tree after abnormal result
+function buildTree(g){
+  floor(g,5.6);
+  const N=[['d_root',0,7.6,C.amber,'ผลตรวจสุขภาพผิดปกติ','Abnormal result'],['d_med',0,6.4,C.navy2,'ประเมินทางการแพทย์','Medical evaluation'],
+    ['d_exp',0,5.2,C.navy2,'ประเมินการสัมผัส','Exposure assessment'],['d_work',0,4.0,C.navy2,'สำรวจสถานที่ทำงาน','Workplace investigation'],
+    ['d_seg',0,2.8,C.navy2,'ประเมินผู้สัมผัสกลุ่มเดียวกัน','Similarly exposed workers'],['d_control',0,1.6,C.teal,'ควบคุมความเสี่ยง','Risk control'],['d_follow',0,.5,C.teal,'ติดตามผล','Follow-up']];
+  const pts=[];
+  N.forEach(([k,x,y,c,th,en])=>{ treeNode(g,k,x,y,th,en,c); pts.push(V(x,y,-.1)); });
+  for(let i=0;i<pts.length-1;i++){
+    const cv=new THREE.LineCurve3(pts[i].clone().add(V(0,-.36,0)),pts[i+1].clone().add(V(0,.36,0)));
+    g.add(tubeMesh(cv,.035,C.slate,2)); arrowHead(g,cv,C.slate,.09,.9);
+  }
+  treeNode(g,'d_nonocc',-3.9,5.2,'ไม่สัมพันธ์กับงาน','Non-occupational',C.slate);
+  const bc=new THREE.QuadraticBezierCurve3(V(-1.5,6.4,-.1),V(-3.9,6.4,-.1),V(-3.9,5.6,-.1));
+  g.add(tubeMesh(bc,.03,C.slateL,30)); arrowHead(g,bc,C.slate,.09,.92);
+  const fb=new THREE.CatmullRomCurve3([V(1.4,.5,-.1),V(3.4,1.4,-.1),V(3.6,3.0,-.1),V(1.9,4.0,-.1)]);
+  g.add(tubeMesh(fb,.03,C.tealL,50)); arrowHead(g,fb,C.teal,.09,.95); pulse(g,fb,C.teal,{speed:.25});
+  label(g,'ทบทวนซ้ำจนควบคุมได้',3.9,2.2,0,{h:.26,accent:hex(C.teal)});
+  pulse(g,new THREE.CatmullRomCurve3(pts),C.amber,{speed:.12,r:.07});
+}
+
+// 11 — Five separate but related pathways
+function buildReporting(g){
+  const base=box(11.4,.16,9.2,C.paper); base.position.set(0,-.08,-1.4); base.castShadow=false; g.add(base);
+  const L=[['p_result','ผลตรวจสุขภาพ','Result',C.slate],['p_suspect','สงสัยโรค\nจากการทำงาน','Suspected',C.amber],['p_confirm','วินิจฉัยยืนยัน','Confirmed',C.navy2],
+    ['p_report','เฝ้าระวัง/\nรายงานโรค','Reporting',C.teal],['p_comp','เงินทดแทน','Compensation',C.violet]];
+  L.forEach(([k,th,en,c],i)=>{
+    const x=(i-2)*2.15;
+    const strip=new THREE.Mesh(new THREE.BoxGeometry(1.25,.04,7.6),new THREE.MeshStandardMaterial({color:c,transparent:true,opacity:.28,roughness:1}));
+    strip.position.set(x,.02,-1.9); strip.receiveShadow=true; g.add(strip);
+    const lg=new THREE.Group(); lg.position.set(x,0,2.3);
+    add(lg, at(cyl(.48,.54,.46,c,32),0,.23,0), at(cyl(.36,.36,.04,0xf8fafc,32),0,.48,0));
+    label(lg,th,0,1.45,0,{h:.3,sub:en,accent:hex(c)});
+    g.add(lg); clickable(g,lg,k,{beacon:false});
+    g.add(at(box(1.05,.5,.22,c),x,.25,-5.6));
+    const tok=sph(.16,c,{emissive:c,emissiveIntensity:.3}); g.add(tok);
+    const place=t=>{ const u=(t*(.08+i*.012)+i*.17)%1; tok.position.set(x,.2,1.8-u*7.2); };
+    place(0); tick(g,place);
+  });
+  for(let i=0;i<4;i++) for(let d=0;d<4;d++){ const dash=box(.2,.03,.05,C.slate); dash.position.set((i-2)*2.15+.74+d*.27,.5,2.3); dash.castShadow=false; g.add(dash); }
+  label(g,'เกี่ยวข้องกัน แต่เป็นคนละกระบวนการ • ใช้เกณฑ์และผู้รับผิดชอบต่างกัน',0,1.1,-6.1,{h:.3});
+}
+
+// 12 — Return to Work journey + outcomes + team
+function buildRTW(g){
+  floor(g,7.6);
+  const curve=new THREE.CatmullRomCurve3([V(-6.2,0,3.2),V(-4,0,3.8),V(-1.8,0,3.6),V(.4,0,3.2),V(2.6,0,3.4),V(5,0,3.0)]);
+  const path=tubeMesh(curve,.32,0xdfe7ee,120); path.scale.y=.12; path.position.y=.04; path.receiveShadow=true; g.add(path);
+  const ST=[['w_ill','เจ็บป่วย/บาดเจ็บ',C.amber],['w_treat','รักษา',C.slate],['w_recover','ฟื้นตัว',C.slate],['w_ffw','ประเมินความพร้อม',C.navy2],['w_adjust','ปรับสภาพงาน',C.blue],['w_safe','กลับเข้าทำงาน',C.teal]];
+  let ffwPos=V(0,0,3);
+  ST.forEach(([k,th,c],i)=>{
+    const p=curve.getPointAt(i/(ST.length-1)), s=new THREE.Group(); s.position.copy(p);
+    s.add(at(cyl(.4,.44,.2,c,32),0,.1,0));
+    label(s,th,0,i%2?1.75:1.15,0,{h:.28,sub:INFO[k].en,accent:hex(c)});
+    g.add(s); clickable(g,s,k,{beacon:false});
+    if(k==='w_ffw') ffwPos=p.clone();
+  });
+  const OUT=[['o_fit','Fit for\nWork','ทำงานเดิมได้',C.teal],['o_restrict','Fit with\nRestrictions','มีข้อจำกัด',0x4f9a8f],['o_temp','Temporary\nUnfit','ไม่พร้อมชั่วคราว',0xa86d12],['o_further','Further\nEvaluation','ประเมินเพิ่มเติม',0x55657a]];
+  OUT.forEach(([k,th,sub,c],i)=>{
+    const x=-.4+i*1.75, z=-.2, gt=new THREE.Group(); gt.position.set(x,0,z);
+    add(gt, at(box(.12,1.4,.12,c),-.55,.7,0), at(box(.12,1.4,.12,c),.55,.7,0), at(box(1.3,.2,.2,c),0,1.45,0));
+    label(gt,th,0,i%2?2.75:2.15,0,{h:.27,sub,accent:hex(c)});
+    g.add(gt); clickable(g,gt,k,{beacon:false});
+    const cv=link(g,ffwPos.clone().setY(.06),V(x,.06,z+.1),{color:C.slateL,r:.022}); arrowHead(g,cv,C.slate,.08,.9);
+  });
+  const team=new THREE.Group(); team.position.set(-4,0,-1.3);
+  add(team, at(cyl(.95,.95,.08,0xf8fafc,40),0,.76,0), at(cyl(.1,.14,.72,C.slateL,12),0,.36,0));
+  [[createDoctor(),'แพทย์'],[createJP(),'จป.'],[createHR(),'HR'],[createSupervisor(),'หัวหน้างาน'],[createWorker(),'พนักงาน']].forEach(([p,n],i,arr)=>{
+    const a=i/arr.length*TAU+.3, x=Math.cos(a)*1.45, z=Math.sin(a)*1.45;
+    p.position.set(x,0,z); p.scale.setScalar(.85); face(p,-x,-z); team.add(p);
+    label(team,n,x,1.85,z,{h:.22});
+  });
+  g.add(team); clickable(g,team,'tm',{by:2.4});
+  const w=createWorker(); g.add(w);
+  const place=t=>{ const u=(t*.035)%1, p=curve.getPointAt(u), tg=curve.getTangentAt(u); w.position.set(p.x,.06,p.z); face(w,tg.x,tg.z); walk(w,t); };
+  place(3); tick(g,place);
+  label(g,'หายจากโรค ≠ พร้อมกลับไปทำงานเดิมอย่างปลอดภัยเสมอไป',0,.3,5.7,{h:.28,bg:'rgba(232,243,241,.97)',border:'#2a8c82'});
+}
+
+// 13 — Safety Officer network hub
+function buildNetwork(g){
+  floor(g,6.2);
+  add(g, at(cyl(1.05,1.15,.3,C.navy,48),0,.15,0), at(cyl(.9,.9,.03,C.teal,48),0,.315,0));
+  const jp=createJP(); jp.scale.setScalar(1.35); jp.position.y=.3; g.add(jp); clickable(g,jp,'n_jp',{by:3.0});
+  dlabel(g,'จป.',0,3.6,0,{h:.36,sub:'ตัวเชื่อมข้อมูล'});
+  const fac=createFactory(); fac.scale.setScalar(.38);
+  const svc=createService(); svc.scale.setScalar(.55);
+  const N=[['n_worker','พนักงาน',createWorker(),2.3],['n_doctor','แพทย์',createDoctor(),2.3],['n_hr','HR',createHR(),2.3],
+    ['n_employer','นายจ้าง',createEmployer(),2.3],['n_workplace','สถานที่ทำงาน',fac,1.8],['n_ohs','หน่วยบริการอาชีวเวชกรรม',svc,1.8]];
+  const R=4.1;
+  N.forEach(([k,n,obj,ly],i)=>{
+    const a=-Math.PI/2+i*TAU/N.length, x=R*Math.cos(a), z=R*Math.sin(a);
+    obj.position.set(x,0,z); face(obj,-x,-z); g.add(obj); clickable(g,obj,k,{beacon:false});
+    label(g,n,x,ly+.2,z,{h:.3,sub:INFO[k].en,accent:hex(C.teal)});
+    const a3=V(0,1.0,0), b3=V(x*.82,.9,z*.82);
+    const out=link(g,a3,b3,{color:C.slateL,r:.025,lift:.6});
+    pulse(g,out,C.teal,{speed:.22,offset:i/6,r:.07});
+    pulse(g,new THREE.QuadraticBezierCurve3(b3,out.v1,a3),C.amber,{speed:.22,offset:(i/6+.5)%1,r:.07});
+  });
+  label(g,'● เขียว = ข้อมูลสุขภาพ    ● เหลือง = ข้อมูลสภาพการทำงาน',0,.35,5.5,{h:.24});
+}
+
+// 09b — Confined space hazards & prevention
+function buildConfinedSpace(g){
+  floor(g,6.8);
+  // Central manhole / confined space pit
+  const pit=new THREE.Group();
+  add(pit, at(cyl(1.45,1.55,.45,C.slateD,36),0,.22,0), at(cyl(1.15,1.15,.48,0x0f172a,36),0,.23,0));
+  const rim=mesh(new THREE.TorusGeometry(1.3,.08,10,48),C.amber); rim.rotation.x=Math.PI/2; rim.position.y=.46; pit.add(rim);
+  g.add(pit); clickable(g,pit,'cs_places',{by:1.1});
+  label(g,'พื้นที่อับอากาศ (Confined Space)',0,1.65,0,{h:.28,sub:'บ่อ • ไซโล • อุโมงค์ • ห้องเก็บปลา',accent:hex(C.amber)});
+
+  // Toxic gas cloud rising from pit
+  const gas=makeParticles(70,{x:1.8,y:2.3,z:1.8},C.red,.12,.65); gas.position.set(0,.45,0); g.add(gas);
+  tick(g,(t,dt)=>gas.userData.step(dt));
+  const gasHit=new THREE.Mesh(new THREE.SphereGeometry(1.0,12,8),proxyMat); gasHit.position.set(0,1.6,0); g.add(gasHit);
+  clickable(g,gasHit,'cs_gas',{noScale:true,by:1.1});
+  label(g,'O₂ < 19.5% • CO / H₂S / CH₄',0,2.85,0,{h:.25,accent:hex(C.red)});
+
+  // Safety watcher + gas detector + ventilation blower + warning sign
+  const jp=createJP(); jp.position.set(-2.6,0,1.6); face(jp,1,-.6); g.add(jp); clickable(g,jp,'cs_prev',{by:2.2});
+  label(g,'ผู้เฝ้าระวัง & ตรวจวัดก๊าซ',-2.6,2.55,1.6,{h:.24,accent:hex(C.teal)});
+
+  const blower=new THREE.Group(); blower.position.set(2.8,0,1.2);
+  add(blower, at(cyl(.45,.45,.6,C.teal,20),0,.45,0), at(box(.7,.2,.7,C.navy2),0,.1,0));
+  const hose=tubeMesh(new THREE.CatmullRomCurve3([V(2.5,.5,1.2),V(1.7,.9,.6),V(.8,.55,.2)]),.1,C.amber,32);
+  g.add(blower,hose); clickable(g,blower,'cs_prev',{by:1.4});
+  label(g,'ระบบระบายอากาศ & ช่วยหายใจ',2.8,1.55,1.2,{h:.24,accent:hex(C.teal)});
+
+  // Emergency 1669 beacon
+  const em=new THREE.Group(); em.position.set(0,0,3.2);
+  add(em, at(box(1.5,.85,.14,C.red),0,.95,0), at(cyl(.05,.05,.9,C.slateD,10),0,.45,0));
+  g.add(em); clickable(g,em,'cs_symp',{by:1.6});
+  dlabel(g,'เหตุฉุกเฉิน โทร 1669',0,1.9,3.2,{h:.26,sub:'คลิกเพื่อดูอาการและวิธีป้องกัน'});
+}
+
+// 13 — Three workplace case studies
+function buildCases(g){
+  floor(g,7.2);
+  const cases=[
+    ['case_food','โรงงานอาหาร','ผลตรวจหูผิดปกติ → เสียงดังลง 10 dB',-3.6,C.amber,createMachine()],
+    ['case_chem','โรงงานเคมี','ระคายเคือง/กลิ่น → ลดสัมผัส + PPE',0,C.blue,createTanks()],
+    ['case_serv','บริษัทบริการ','Health Day → ลดภาวะอ้วน 15%',3.6,C.teal,createService()]
+  ];
+  cases.forEach(([k,title,sub,x,c,obj],i)=>{
+    const base=at(cyl(1.45,1.55,.24,c,36),x,.12,0); g.add(base);
+    obj.scale.setScalar(i===2?.58:.82); obj.position.set(x,.24,0);
+    if(i===1) obj.position.x-=.35;
+    g.add(obj); clickable(g,obj,k,{by:2.6});
+    label(g,title,x,3.1,0,{h:.32,sub,accent:hex(c)});
+    if(i===0) soundRings(g,x,1.2,0,2);
+  });
+}
+
+// 14 — Healthy Organization (4 pillars)
+function buildWellness(g){
+  floor(g,6.8);
+  const track=mesh(new THREE.TorusGeometry(4.2,.32,8,72),C.tealL);
+  track.rotation.x=Math.PI/2; track.scale.y=1; track.position.y=.04; track.receiveShadow=true; g.add(track);
+  const stations=[
+    ['well_smoke','โครงการเลิกบุหรี่','Smoke-free',C.red,-3.2,-2.4],
+    ['well_ex','ส่งเสริมการออกกำลังกาย','Exercise & Walk',C.teal,3.2,-2.4],
+    ['well_corner','มุมสุขภาพในโรงงาน','Health Corner',C.green,-3.2,2.4],
+    ['well_mental','คำปรึกษาสุขภาพจิต','Mental Health',C.blue,3.2,2.4]
+  ];
+  stations.forEach(([k,th,en,c,x,z],i)=>{
+    const st=new THREE.Group(); st.position.set(x,0,z);
+    add(st, at(cyl(.75,.82,.26,c,32),0,.13,0), at(box(.75,.95,.75,0xf8fafc),0,.72,0), at(box(.82,.14,.82,c),0,1.25,0));
+    label(st,th,0,2.05,0,{h:.28,sub:en,accent:hex(c)});
+    g.add(st); clickable(g,st,k,{by:1.6});
+    tick(g,t=>{ st.position.y=Math.sin(t*1.3+i)*.04; });
+  });
+  // Walking worker around the track
+  const w=createWorker(C.teal); g.add(w);
+  const walkPath=t=>{ const a=t*.45; w.position.set(Math.cos(a)*4.2,.06,Math.sin(a)*4.2); face(w,-Math.sin(a),Math.cos(a)); walk(w,t); };
+  walkPath(0); tick(g,walkPath);
+  dlabel(g,'วัฒนธรรมสุขภาพดี',0,1.1,0,{h:.34,sub:'เริ่มจากสิ่งเล็กๆ เช่น พื้นที่เดิน พักดื่มน้ำ'});
+}
+
+// 16 — Four-pillar summary ring
+function buildSummary(g){
+  floor(g,6.2);
+  const R=3.3, gap=.22, arc=Math.PI/2-gap;
+  const S=[['sum_1','สุขภาพดี → ผลงานดี','Productivity',C.teal],['sum_2','ป้องกันก่อนรักษา','Prevention First',C.navy2],
+    ['sum_3','คนสุขภาพดี = องค์กรยั่งยืน','Sustainable Org',C.blue],['s1','รู้และจัดการความเสี่ยง','Risk Control',C.amber]];
+  S.forEach(([k,th,en,c],i)=>{
+    const am=-3*Math.PI/4+i*Math.PI/2;
+    const seg=mesh(new THREE.TorusGeometry(R,.16,12,48,arc),c); seg.rotation.set(Math.PI/2,0,am-arc/2); seg.position.y=.18; seg.castShadow=false; g.add(seg);
+    const node=new THREE.Group(); node.position.set(R*Math.cos(am),0,R*Math.sin(am));
+    add(node, at(cyl(.62,.68,.42,c,40),0,.21,0), at(cyl(.5,.5,.04,0xf8fafc,40),0,.44,0));
+    label(node,th,0,1.3,0,{h:.34,sub:`${i+1} · ${en}`,accent:hex(c)});
+    g.add(node); clickable(g,node,k,{beacon:false});
+    tick(g,t=>{ node.position.y=Math.sin(t*1.3+i*1.6)*.05; });
+    const ga=am+Math.PI/4, cone=mesh(new THREE.ConeGeometry(.16,.38,14),C.slate);
+    cone.position.set(R*Math.cos(ga),.18,R*Math.sin(ga)); cone.quaternion.setFromUnitVectors(V(0,1,0),V(-Math.sin(ga),0,Math.cos(ga))); cone.castShadow=false; g.add(cone);
+  });
+  g.add(at(cyl(1.3,1.4,.26,C.navy,48),0,.13,0));
+  [[createWorker(),0,.35],[createDoctor(),-.55,-.2],[createJP(),.55,-.2]].forEach(([p,x,z])=>{ p.scale.setScalar(.72); p.position.set(x,.26,z); g.add(p); });
+  dlabel(g,'การลงทุนด้านสุขภาพให้ผลตอบแทนดีที่สุด',0,1.95,0,{h:.28});
+  const s=sph(.1,C.teal,{emissive:C.teal,emissiveIntensity:.5}); s.castShadow=false; g.add(s);
+  const place=t=>{ const a=-3*Math.PI/4+t*.4; s.position.set(R*Math.cos(a),.45,R*Math.sin(a)); };
+  place(0); tick(g,place);
+}
+
+// 16 — Follow-up System (3 result groups + 3 roles + continuous record)
+function buildFollowUp(g){
+  floor(g,6.8);
+  const groups=[
+    ['fu_normal','ปกติ (Normal)','ตรวจตามรอบ • ป้องกันต่อเนื่อง',-3.4,C.teal],
+    ['fu_risk','เริ่มเสี่ยง (At Risk)','ติดตามแนวโน้ม • ปรึกษาแพทย์อาชีวฯ',0,C.amber],
+    ['fu_abn','ผิดปกติ (Abnormal)','ตรวจยืนยัน • แพทย์เฉพาะทางดูแล',3.4,C.red]
+  ];
+  groups.forEach(([k,th,sub,x,c],i)=>{
+    const pod=new THREE.Group(); pod.position.set(x,0,-1.2);
+    add(pod, at(cyl(.95,1.05,.28,c,36),0,.14,0), at(box(1.5,1.15,.16,0xf8fafc),0,.9,0), at(box(1.54,.18,.18,c),0,1.45,0));
+    const wk=createWorker(c); wk.scale.setScalar(.72); wk.position.set(0,.28,.45); pod.add(wk);
+    label(pod,th,0,2.25,0,{h:.32,sub,accent:hex(c)});
+    g.add(pod); clickable(g,pod,k,{by:2.0});
+    tick(g,t=>{ pod.position.y=Math.sin(t*1.2+i)*.04; });
+  });
+
+  // 3 Responsible roles in front
+  const roles=[
+    ['fu_doc','แพทย์ผู้ตรวจ','คัดกรอง • ติดตาม • ส่งต่อ',-3.2,createDoctor(C.blue)],
+    ['fu_occmed','แพทย์อาชีวเวชศาสตร์','เคสซับซ้อน • วางแผนเฝ้าระวัง',0,createDoctor(C.teal)],
+    ['fu_jp','จป. & สถานประกอบการ','ปรับความปลอดภัยหน้างาน',3.2,createJP()]
+  ];
+  roles.forEach(([k,th,sub,x,obj],i)=>{
+    obj.position.set(x,0,2.1); face(obj,0,-1); g.add(obj); clickable(g,obj,k,{by:2.2});
+    label(g,th,x,2.55,2.1,{h:.28,sub,accent:hex(i===0?C.blue:(i===1?C.teal:C.navy))});
+    const cv=link(g,V(x,.9,1.8),V(x,.9,-.6),{color:C.tealL,r:.03,lift:.55});
+    arrowHead(g,cv,C.teal,.09,.92); pulse(g,cv,C.teal,{speed:.28,offset:i*.3});
+  });
+
+  // Central continuous record folder connecting years
+  const rec=new THREE.Group(); rec.position.set(0,.15,.45);
+  add(rec, at(box(2.6,.22,1.1,C.navy),0,.11,0), at(box(2.4,.08,.9,0xfef3c7),0,.25,0));
+  g.add(rec); clickable(g,rec,'fu_record',{by:.9});
+  dlabel(g,'บันทึกต่อเนื่อง: ชื่อแพทย์ • ผลย้อนหลัง • แผนติดตาม',0,1.05,.45,{h:.25});
+}
+
+/* =========================================================
+   H. CORE: renderer, camera, sections, raycasting
+   ========================================================= */
+const $=s=>document.querySelector(s);
+const stage=$('#stage'), picBtn=$('#picBtn'), lightbox=$('#lightbox');
+const loader=$('#loader'), tip=$('#tip'), info=$('#info'), infoBody=$('#infoBody');
+const PICS={
+  s1:['slide_assets/s1_consult.jpg','slide_assets/s1_team.jpg'],
+  s2:['slide_assets/s2_workers.jpg'],
+  s4:['slide_assets/s4_infographic.jpg'],
+  s5:['slide_assets/s5_bp.jpg','slide_assets/s5_review.jpg','slide_assets/s5_checkup.jpg'],
+  s6:['slide_assets/s6_factory.jpg','slide_assets/s6_worker_cough.jpg'],
+  s7:['slide_assets/s7_doctor_consult.jpg'],
+  s8:['slide_assets/s8_std_3pillars.jpg','slide_assets/s8_std_inhouse.jpg','slide_assets/s8_std_private.jpg','slide_assets/s8_std_public.jpg'],
+  s9:['slide_assets/s9_diseases.jpg'],
+  s10:['slide_assets/s10_confined_1.jpg','slide_assets/s10_confined_2.jpg'],
+  s11:['slide_assets/s11_hazard.jpg'],
+  s14:['slide_assets/s14_ppe_gear.jpg'],
+  s15:['slide_assets/s16_followup_infographic.jpg'],
+  s16:['slide_assets/s15_wellness.jpg'],
+  s17:['slide_assets/s1_team.jpg'],
+  s18:['slide_assets/s2_workers.jpg']
+};
+function openLightbox(list){
+  lightbox.innerHTML='';
+  list.forEach(src=>{ const i=document.createElement('img'); i.src=(window.PIC_DATA&&window.PIC_DATA[src])||src; i.alt='ภาพประกอบขยายใหญ่'; lightbox.appendChild(i); });
+  lightbox.classList.add('open');
+}
+function updatePicStage(id){
+  const list=PICS[id]||[];
+  picBtn.classList.toggle('hide',!list.length);
+  picBtn.onclick=()=>openLightbox(list);
+}
+function loadImgObj(src){
+  return new Promise(res=>{
+    const im=new Image();
+    im.onload=()=>res({src,im,ar:(im.naturalWidth||4)/(im.naturalHeight||3)});
+    im.onerror=()=>res(null);
+    im.src=(window.PIC_DATA&&window.PIC_DATA[src])||src;
+  });
+}
+function addCurvedBackdrop(g,id){
+  const list=PICS[id]||[]; if(!list.length) return;
+  const baseR=g.userData.floorR||(id==='s6'?6.9:7.3);
+  const R=baseR+(id==='s12'?.38:.14);
+  const wrap=new THREE.Group(); wrap.position.z=(id==='s6'?-1.2:0); g.add(wrap);
+  Promise.all(list.map(loadImgObj)).then(loaded=>{
+    const items=loaded.filter(Boolean), n=items.length; if(!n) return;
+    const maxSpan=n===1?2.15:(n===2?2.55:2.85), gap=0.055;
+    let H=THREE.MathUtils.clamp(R*(n===1?.74:(n===2?.66:.58)),3.2,5.6);
+    const sumAr=items.reduce((s,x)=>s+x.ar,0);
+    if((H*sumAr)/R+gap*(n-1)>maxSpan) H=((maxSpan-gap*(n-1))*R)/sumAr;
+    const totalSpan=(H*sumAr)/R+gap*(n-1);
+    const yBot=id==='s7'?0.85:0.35, yMid=yBot+H/2;
+
+    const railGeo=new THREE.CylinderGeometry(R+.04,R+.04,.09,64,1,true,Math.PI-totalSpan/2-.04,totalSpan+.08);
+    const rail=new THREE.Mesh(railGeo,new THREE.MeshStandardMaterial({color:0x7dd3fc,roughness:.4,side:THREE.DoubleSide}));
+    rail.position.y=.045; wrap.add(rail);
+
+    let cursor=Math.PI+totalSpan/2;
+    const maxAniso=renderer?Math.min(8,renderer.capabilities.getMaxAnisotropy()):4;
+    items.forEach(it=>{
+      const thLen=(H*it.ar)/R, thStart=cursor-thLen;
+      cursor-=thLen+gap;
+      const segs=Math.max(20,Math.ceil(thLen*36));
+      const pGrp=new THREE.Group(); wrap.add(pGrp);
+
+      const pGeo=new THREE.CylinderGeometry(R,R,H,segs,1,true,thStart,thLen);
+      const uv=pGeo.attributes.uv;
+      for(let k=0;k<uv.count;k++) uv.setX(k,1-uv.getX(k));
+      const tex=new THREE.Texture(it.im);
+      tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=maxAniso; tex.needsUpdate=true;
+      const pic=new THREE.Mesh(pGeo,new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
+      pic.position.y=yMid;
+
+      const padTh=.06/R;
+      const matGeo=new THREE.CylinderGeometry(R+.028,R+.028,H+.14,segs,1,true,thStart-padTh,thLen+padTh*2);
+      const matMesh=new THREE.Mesh(matGeo,new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}));
+      matMesh.position.y=yMid;
+
+      const rimMat=new THREE.MeshStandardMaterial({color:C.teal,roughness:.35,side:THREE.DoubleSide});
+      const rimGeo=new THREE.CylinderGeometry(R+.055,R+.055,H+.22,segs,1,true,thStart-padTh*1.45,thLen+padTh*2.9);
+      const rimMesh=new THREE.Mesh(rimGeo,rimMat);
+      rimMesh.position.y=yMid;
+
+      pGrp.add(rimMesh,matMesh,pic);
+      [thStart+Math.min(.08,thLen*.18),thStart+thLen-Math.min(.08,thLen*.18)].forEach(ang=>{
+        pGrp.add(at(cyl(.04,.05,yBot+.06,C.navy2,10),(R+.04)*Math.sin(ang),yBot/2,(R+.04)*Math.cos(ang)));
+      });
+      clickable(g,pGrp,'__img__',{label:'🖼 ภาพประกอบฉากหลัง',beacon:false,noScale:true});
+      pGrp.userData.imgSrc=it.src;
+      pGrp.userData.rimMat=rimMat;
+    });
+  });
+}
+lightbox.onclick=()=>lightbox.classList.remove('open');
+let renderer=null, scene, camera, controls;
+const groups=new Array(DEFS.length).fill(null);
+let curIdx=-1, camTween=null, hoverObj=null, flashObj=null, flashUntil=0, elapsed=0, firstFrame=false;
+const ray=new THREE.Raycaster(), ptr=new THREE.Vector2(), tmpV=new THREE.Vector3(), clock=new THREE.Clock();
+let ptrInside=false, needPick=false, lastPtr={x:0,y:0}, downPos=null;
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+
+function initScene(){
+  renderer=new THREE.WebGLRenderer({alpha:true,antialias:!IS_MOBILE,powerPreference:'high-performance'});
+  renderer.setClearColor(0x000000,0);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, IS_MOBILE?1.5:1.75));   // cap DPR
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled=!IS_MOBILE; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  stage.append(renderer.domElement);
+
+  scene=new THREE.Scene(); scene.background=null; scene.fog=null;
+  camera=new THREE.PerspectiveCamera(45,1,.1,120);
+
+  scene.add(new THREE.AmbientLight(0xffffff,.68));
+  scene.add(new THREE.HemisphereLight(0xf0f9ff,0xdbeafe,.7));
+  const sun=new THREE.DirectionalLight(0xffffff,1.6); sun.position.set(6,12,8); sun.castShadow=true;
+  sun.shadow.mapSize.set(2048,2048);
+  Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:1,far:40});
+  sun.shadow.bias=-.0004; sun.shadow.normalBias=.02; scene.add(sun);
+
+  controls=new OrbitControls(camera,renderer.domElement);
+  controls.enableDamping=true; controls.dampingFactor=.08; controls.enablePan=false;
+  controls.enableZoom=IS_MOBILE;            // desktop: Ctrl+wheel / buttons only (wheel scrolls slides)
+  controls.minDistance=3; controls.maxDistance=30;
+  controls.minPolarAngle=.15; controls.maxPolarAngle=Math.PI/2-.04; controls.rotateSpeed=.6;
+  handleResize();
+}
+function handleResize(){
+  if(!renderer) return;
+  const w=stage.clientWidth, h=stage.clientHeight; if(!w||!h) return;
+  renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+}
+function fitScale(){ const a=camera.aspect||1.2; return Math.max(1,Math.pow(1.25/a,.85)); }
+function flyTo(def,instant){
+  const hasPic=(PICS[def.id]||[]).length>0;
+  const tgt=V(...def.target), camV=V(...def.cam);
+  if(hasPic){ tgt.y+=0.95; camV.y+=0.55; }
+  const pos=camV.sub(tgt).multiplyScalar(fitScale()*(hasPic?1.16:1)).add(tgt);
+  if(instant||!motionOK){ camera.position.copy(pos); controls.target.copy(tgt); camTween=null; controls.update(); return; }
+  camTween={p0:camera.position.clone(),t0:controls.target.clone(),p1:pos,t1:tgt,k:0,dur:1.3};
+}
+function dolly(f){
+  const off=camera.position.clone().sub(controls.target);
+  off.setLength(THREE.MathUtils.clamp(off.length()*f,3,30));
+  camera.position.copy(controls.target).add(off); camTween=null;
+}
+function ensureGroup(i){
+  if(!renderer||i<0||i>=DEFS.length) return null;
+  if(!groups[i]){
+    const g=newGroup();
+    try{ DEFS[i].build(g); addCurvedBackdrop(g,DEFS[i].id); }catch(e){ console.error('สร้างฉากไม่สำเร็จ:',DEFS[i].id,e); }
+    g.visible=false; scene.add(g); groups[i]=g;
+  }
+  return groups[i];
+}
+function updateSection(i){
+  i=Math.max(0,Math.min(DEFS.length-1,i)); if(i===curIdx) return;
+  const first=curIdx<0; curIdx=i; const def=DEFS[i];
+  $('#secNum').textContent=`${String(i+1).padStart(2,'0')} / ${DEFS.length}`;
+  $('#secTitle').textContent=def.title;
+  $('#progress').style.width=((i+1)/DEFS.length*100)+'%';
+  document.querySelectorAll('#toc button').forEach((b,j)=>b.classList.toggle('cur',j===i));
+  document.querySelectorAll('#dots button').forEach((b,j)=>b.classList.toggle('cur',j===i));
+  updatePicStage(def.id);
+  updateNotes(); hideInfo(); setHover(null);
+  if(!renderer) return;
+  ensureGroup(i); groups.forEach((g,j)=>{ if(g) g.visible=(j===i); });
+  flyTo(def,first);
+  setTimeout(()=>ensureGroup(i+1),600);   // pre-build next scene
+}
+
+/* ---------- Info popup ---------- */
+function renderInfo(key){
+  const d=INFO[key]; if(!d) return false;
+  let h=`<div class="en">${d.en||''}</div><h3>${d.t}</h3>`;
+  if(d.flow){
+    const L=['Hazard · สิ่งคุกคาม','Exposure · การสัมผัส','Possible disease · โรคที่อาจเกิด','Surveillance · การเฝ้าระวัง'], cols=['#c98a1b','#a48f6e','#a4463a','#2a8c82'];
+    h+='<div class="flow4">'+d.flow.map((x,i)=>`<div style="--c:${cols[i]}"><b>${L[i]}</b>${x}</div>`).join('')+'</div>';
+    if(d.c) h+='<p class="kv muted">ผลตรวจผิดปกติไม่ได้ยืนยันว่าเป็นโรคจากการทำงานโดยอัตโนมัติ ต้องให้แพทย์ประเมินร่วมกับประวัติการสัมผัส</p>';
+  }
+  if(d.ex) h+=`<p class="kv"><b>ตัวอย่างงาน:</b> ${d.ex}</p>`;
+  if(d.fx) h+=`<p class="kv"><b>ผลต่อสุขภาพที่อาจเกิด:</b> ${d.fx}</p>`;
+  if(d.p) h+='<ul>'+d.p.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+  if(d.v) h+=`<div class="verify"><svg class="ic"><use href="#ic-warn"/></svg><span><b>ตรวจสอบก่อนเผยแพร่:</b> ${d.v}</span></div>`;
+  infoBody.innerHTML=h; return true;
+}
+function showInfo(key){ if(renderInfo(key)){ info.classList.remove('open'); void info.offsetWidth; info.classList.add('open'); } }
+function hideInfo(){ info.classList.remove('open'); }
+function highlightKey(key){
+  const g=groups[curIdx]; if(!g) return;
+  const o=g.userData.pick.find(p=>p.userData.info===key); if(o){ flashObj=o; flashUntil=elapsed+1.6; }
+}
+
+/* ---------- Raycasting (hover labels + click) ---------- */
+function pickAt(){
+  const g=groups[curIdx]; if(!g||!camera) return null;
+  ray.setFromCamera(ptr,camera);
+  for(const h of ray.intersectObjects(g.userData.pick,true)){ let o=h.object; while(o&&!o.userData.info) o=o.parent; if(o) return o; }
+  return null;
+}
+function placeTip(){ const w=tip.offsetWidth; tip.style.left=Math.min(lastPtr.x+16,innerWidth-w-8)+'px'; tip.style.top=(lastPtr.y+16)+'px'; }
+function setHover(o){
+  hoverObj=o; if(!renderer) return;
+  renderer.domElement.style.cursor=o?'pointer':'grab';
+  if(o){ tip.innerHTML=`${o.userData.label}<small>${o.userData.imgSrc?'คลิกเพื่อขยายรูปเต็มจอ':'คลิกเพื่อดูรายละเอียด'}</small>`; tip.style.display='block'; placeTip(); }
+  else tip.style.display='none';
+}
+function setupRaycasting(){
+  const el=renderer.domElement;
+  const setPtr=e=>{ const r=el.getBoundingClientRect(); ptr.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1); lastPtr={x:e.clientX,y:e.clientY}; };
+  el.addEventListener('pointermove',e=>{ setPtr(e); if(e.pointerType==='mouse'){ ptrInside=true; needPick=true; if(hoverObj) placeTip(); } });
+  el.addEventListener('pointerleave',()=>{ ptrInside=false; setHover(null); });
+  el.addEventListener('pointerdown',e=>{ downPos={x:e.clientX,y:e.clientY}; camTween=null; });
+  el.addEventListener('pointerup',e=>{
+    if(!downPos) return;
+    const moved=Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y); downPos=null;
+    if(moved>6) return;                       // was a drag, not a click
+    setPtr(e); const o=pickAt();
+    if(o){
+      if(o.userData.imgSrc) openLightbox([o.userData.imgSrc]);
+      else showInfo(o.userData.info);
+      flashObj=o; flashUntil=elapsed+1.2;
+    }
+    if(e.pointerType!=='mouse') setHover(null);
+  });
+  el.addEventListener('wheel',e=>{ if(!e.ctrlKey) return; e.preventDefault(); dolly(e.deltaY>0?1.08:.93); },{passive:false});
+  $('#zIn').onclick=()=>dolly(.85); $('#zOut').onclick=()=>dolly(1.18); $('#zReset').onclick=()=>flyTo(DEFS[curIdx]);
+}
+
+/* ---------- Render loop ---------- */
+function animate(){
+  const dt=Math.min(clock.getDelta(),.05); elapsed+=dt; const t=elapsed;
+  const g=groups[curIdx];
+  if(g){
+    if(motionOK) g.userData.tickers.forEach(f=>f(t,dt));
+    const bs=.3*(motionOK?1+.12*Math.sin(t*3):1);
+    g.userData.beacons.forEach(b=>b.scale.setScalar(bs/(b.userData.ps||1)));
+    const k=Math.min(1,dt*10);
+    g.userData.pick.forEach(o=>{
+      const on=o===hoverObj||(o===flashObj&&t<flashUntil);
+      if(o.userData.rimMat) o.userData.rimMat.color.setHex(on?0xf59e0b:C.teal);
+      if(o.userData.noScale) return;
+      tmpV.copy(o.userData.base).multiplyScalar(on?1.07:1); o.scale.lerp(tmpV,k);
+    });
+  }
+  if(needPick&&ptrInside&&!camTween&&!downPos){ needPick=false; setHover(pickAt()); }
+  if(camTween){
+    camTween.k=Math.min(1,camTween.k+dt/camTween.dur); const e=ease(camTween.k);
+    camera.position.lerpVectors(camTween.p0,camTween.p1,e); controls.target.lerpVectors(camTween.t0,camTween.t1,e);
+    if(camTween.k>=1) camTween=null;
+  }
+  const def=DEFS[curIdx];
+  controls.autoRotate=!!(motionOK&&!camTween&&!hoverObj&&def&&def.spin>0);
+  if(def) controls.autoRotateSpeed=def.spin*12;
+  controls.update(); renderer.render(scene,camera);
+  if(!firstFrame){ firstFrame=true; loader.style.display='none'; }
+}
+
+/* =========================================================
+   I. UI: navigation, keyboard, timer, notes, modes
+   ========================================================= */
+let navLockUntil=0, scrollRaf=0;
+function currentFromScroll(){
+  const mid=innerHeight/2; let best=0;
+  DEFS.forEach((d,i)=>{ if(document.getElementById(d.id).getBoundingClientRect().top<=mid) best=i; });
+  return best;
+}
+function goTo(i){
+  i=Math.max(0,Math.min(DEFS.length-1,i));
+  navLockUntil=performance.now()+(motionOK?1100:150);
+  document.getElementById(DEFS[i].id).scrollIntoView({behavior:motionOK?'smooth':'auto',block:'start'});
+  updateSection(i);
+}
+// Timer
+const TOTAL=30*60; let tRun=false, tAcc=0, tStart=0;
+const fmt=s=>{ s=Math.max(0,Math.floor(s)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); };
+const fmtMin=m=>`${Math.floor(m)}:${(m%1)?'30':'00'}`;
+const timerNow=()=>tAcc+(tRun?(performance.now()-tStart)/1000:0);
+function toggleTimer(){ if(tRun){ tAcc=timerNow(); tRun=false; } else { tStart=performance.now(); tRun=true; } $('#tPlay').textContent=tRun?'❚❚':'▶'; }
+function updateNotes(){
+  const d=DEFS[curIdx]; if(!d) return;
+  const start=DEFS.slice(0,curIdx).reduce((s,x)=>s+x.time,0);
+  $('#notesBody').textContent=d.notes;
+  $('#notesTime').textContent=`เวลาแนะนำ ${d.time} นาที • ควรเริ่มหัวข้อนี้ราวนาทีที่ ${fmtMin(start)} • เวลาจริง ${fmt(timerNow())}`;
+}
+function toggleNotes(){ const on=$('#notes').classList.toggle('open'); $('#bNotes').classList.toggle('on',on); updateNotes(); }
+function setMotion(on){
+  motionOK=on; document.documentElement.classList.toggle('no-motion',!on);
+  $('#bMotion').textContent='การเคลื่อนไหว: '+(on?'เปิด':'ลด'); $('#bMotion').classList.toggle('on',!on);
+}
+function togglePresent(){
+  const on=document.documentElement.classList.toggle('present'); $('#bPresent').classList.toggle('on',on);
+  try{
+    if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
+    else if(!on&&document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  }catch(e){}
+  setTimeout(()=>goTo(curIdx),250);
+}
+function initUI(){
+  const toc=$('#toc'), dots=$('#dots');
+  DEFS.forEach((d,i)=>{
+    const b=document.createElement('button'); b.innerHTML=`<span>${String(i+1).padStart(2,'0')}</span>${d.title}`;
+    b.onclick=()=>{ goTo(i); toc.classList.remove('open'); }; toc.appendChild(b);
+    const dt=document.createElement('button'); dt.title=d.title; dt.setAttribute('aria-label',d.title); dt.onclick=()=>goTo(i); dots.appendChild(dt);
+  });
+  $('#bToc').onclick=e=>{ e.stopPropagation(); toc.classList.toggle('open'); };
+  document.addEventListener('click',e=>{ if(!toc.contains(e.target)) toc.classList.remove('open'); });
+  $('#bNotes').onclick=toggleNotes; $('#bPresent').onclick=togglePresent;
+  $('#bMotion').onclick=()=>setMotion(!motionOK);
+  $('#tPlay').onclick=toggleTimer; $('#tReset').onclick=()=>{ tAcc=0; tStart=performance.now(); };
+  info.querySelector('.close').onclick=hideInfo;
+  document.querySelectorAll('.panel [data-info]').forEach(b=>b.addEventListener('click',()=>{
+    const i=DEFS.findIndex(d=>d.id===b.closest('.slide').id);
+    if(i!==curIdx) updateSection(i);
+    showInfo(b.dataset.info); highlightKey(b.dataset.info);
+  }));
+  addEventListener('keydown',e=>{
+    if(e.target.closest&&e.target.closest('input,textarea')) return;
+    const k=e.key, c=e.code;                       // e.code works with Thai keyboard layout
+    if(k==='ArrowRight'||k==='PageDown'){ e.preventDefault(); goTo(curIdx+1); }
+    else if(k==='ArrowLeft'||k==='PageUp'){ e.preventDefault(); goTo(curIdx-1); }
+    else if(k==='Home'){ e.preventDefault(); goTo(0); }
+    else if(k==='End'){ e.preventDefault(); goTo(DEFS.length-1); }
+    else if(c==='KeyP') togglePresent();
+    else if(c==='KeyN') toggleNotes();
+    else if(c==='KeyT') toggleTimer();
+    else if(k==='Escape'){ hideInfo(); toc.classList.remove('open'); lightbox.classList.remove('open'); }
+  });
+  addEventListener('scroll',()=>{
+    if(scrollRaf) return;
+    scrollRaf=requestAnimationFrame(()=>{ scrollRaf=0; if(performance.now()<navLockUntil) return; updateSection(currentFromScroll()); });
+  },{passive:true});
+  document.addEventListener('fullscreenchange',()=>{
+    if(!document.fullscreenElement&&document.documentElement.classList.contains('present')){
+      document.documentElement.classList.remove('present'); $('#bPresent').classList.remove('on'); setTimeout(()=>goTo(curIdx),250);
+    }
+  });
+  setInterval(()=>{
+    const s=timerNow(), el=$('#tShow');
+    el.textContent=`${fmt(s)} / 30:00`;
+    el.classList.toggle('warn',s>=25*60&&s<TOTAL); el.classList.toggle('over',s>=TOTAL);
+    if($('#notes').classList.contains('open')) updateNotes();
+  },500);
+  setMotion(motionOK);
+}
+
+/* =========================================================
+   J. BOOT
+   ========================================================= */
+initUI();
+try { initScene(); setupRaycasting(); }
+catch(e){
+  console.error(e); renderer=null; loader.dataset.err='1';
+  loader.innerHTML='ไม่สามารถเปิดกราฟิก 3 มิติ (WebGL) ในเบราว์เซอร์นี้ได้<br><small>เนื้อหาด้านซ้ายยังใช้งานได้ตามปกติ</small>';
+}
+// wait for Thai web font so canvas labels render correctly (max 2.5 s)
+try { await Promise.race([Promise.all(['700 40px Sarabun','600 40px Sarabun','400 30px Sarabun'].map(f=>document.fonts.load(f))), new Promise(r=>setTimeout(r,2500))]); } catch(e){}
+updateSection(currentFromScroll());
+if(renderer){
+  new ResizeObserver(handleResize).observe(stage);
+  addEventListener('resize',handleResize);
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) renderer.setAnimationLoop(null); else { clock.getDelta(); renderer.setAnimationLoop(animate); } });
+  renderer.setAnimationLoop(animate);
+}
+</script>
+
+<!-- Fallback message if the 3D module fails to load -->
+<script>
+setTimeout(function(){
+  var l=document.getElementById('loader');
+  if(l && l.style.display!=='none' && !l.dataset.err){
+    l.innerHTML='ยังโหลดฉาก 3 มิติไม่สำเร็จ<br><small>ตรวจสอบอินเทอร์เน็ต (ต้องโหลด Three.js จาก CDN) หรือกด F12 → Console เพื่อดูข้อผิดพลาด</small>';
+  }
+}, 12000);
+</script>
+</body>
+</html>
